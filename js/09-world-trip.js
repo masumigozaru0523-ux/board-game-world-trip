@@ -7870,7 +7870,7 @@ else
         /* チェックポイントの光の柱 */
         if (W.goal) { const tgt = acts.find(a => W.goal === 'taxi' ? /タクシーで/.test(a.t) : W.goal === 'seat' ? /座席/.test(a.t) : W.goal === 'train' ? /電車で/.test(a.t) : RIV[W.goal] && a.t.indexOf(CH[RIV[W.goal].ch].n) >= 0); if (tgt) { const bm = new T.Mesh(new T.CylinderGeometry(.9, .9, 14, 20, 1, true), new T.MeshBasicMaterial({ color: 0x6ad0ff, transparent: true, opacity: .22, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending })); bm.position.set(tgt.x, 7, tgt.z); sc.add(bm); const rg = new T.Mesh(new T.TorusGeometry(1.2, .06, 8, 32), new T.MeshBasicMaterial({ color: 0x9ae8ff })); rg.rotation.x = Math.PI / 2; rg.position.set(tgt.x, .1, tgt.z); sc.add(rg); anims.push((dt, t) => { rg.scale.setScalar(1 + Math.sin(t * 3) * .15); bm.material.opacity = .16 + Math.sin(t * 2) * .06; }); W.goalXZ = [tgt.x, tgt.z]; } }
         try { errandSetup(); } catch (e) { console.warn('errand', e); }
-        try { goalMarkers(); } catch (e) { console.warn('marker', e); } try { wgDashUI(); wgDashFx(); } catch (e) { console.warn('dash', e); } try { chrPlace(place); } catch (e) { console.warn('chr', e); }
+        try { goalMarkers(); } catch (e) { console.warn('marker', e); } try { wgDashUI(); wgDashFx(); } catch (e) { console.warn('dash', e); }
         try { R.compile(sc, cam); } catch (e) {}
         ld.style.display = 'none'; const f = ov.querySelector('.fade'); f.style.opacity = 1; requestAnimationFrame(() => f.style.opacity = 0);
         start(); AKANE = null; spawnHeroVRM(place); spawnAkane(place); setTimeout(() => spawnNPCs(place), 1500); MUS.play(W.bgm || (PLACE[place].air ? C.bgm.air : C.bgm.city)); try { SFX.amb(W.amb); } catch (e) {}
@@ -8958,96 +8958,6 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
   function treeR(B, x, z, s, cols, trunk) { s = s || 1; if (typeof trgTree === 'function' && trgTree(x, z, 7.2 * s)) { solid(x - .4 * s, z - .4 * s, x + .4 * s, z + .4 * s); return; } richTree(B, x, z, s, cols, trunk, 4); solid(x - .4 * s, z - .4 * s, x + .4 * s, z + .4 * s); }
   function treeL(B, x, z, s, cols) { s = s || 1; if (typeof trgTree === 'function' && trgTree(x, z, 7.2 * s)) return; richTree(B, x, z, s, cols, 0x6a5a44, 4); }
   function dzTree(B, x, z, col, s) { s = s || 1; if (typeof trgTree === 'function' && trgTree(x, z, 5.6 * s)) { solid(x - .3, z - .3, x + .3, z + .3); return; } const c = col || 0x3a6a2a, C = new T.Color(c); const lt = C.clone().offsetHSL(0, .02, .08).getHex(), dk = C.clone().offsetHSL(0, 0, -.05).getHex(); richTree(B, x, z, s * .82, [dk, c, lt], 0x4a3a2a, 3); solid(x - .3, z - .3, x + .3, z + .3); }
-  /* ===== 旅の途中で会える2人：火花（スパークル）と三月なのか ===== */
-  const CHR_LINES = {
-    tokyo: {
-      sp: ['あらあら、こんなところで会うなんてねぇ。……偶然？　それとも台本どおり？　ふふっ、どっちだと思う？', '浅草ってさぁ、舞台セットみたいじゃない？　提灯に、屋台に、人力車。みーんな「日本らしさ」って役を演じてるの。……あたしはそういうの、大好きだよ。', 'ねぇキミ、おみくじ引いた？　大吉でも大凶でも、あたしに教えてね。それで次の幕の展開を決めるから♪'],
-      ma: ['わぁっ、あんたも浅草来てたの！？　ねぇねぇ、雷門の前で写真撮ろ！　ほら、もうちょっと寄って！', 'さっき人形焼き食べたんだけどさ、超ふわふわでマジでおいしかった！　……あ、ウチの分はもうないからね！', '仲見世のお店、全部回りたいんだけど……カメラのメモリ足りるかなぁ。'] },
-    paris: {
-      sp: ['ボンジュール、お客さん♪　パリはね、街全体が一つの大きな劇場なの。カフェの席は客席、通りは花道。……で、キミは今日、どの役で出るの？', 'エッフェル塔の上から見下ろすとさ、人がみーんな小さな駒みたいに見えるんだよねぇ。……ふふ、ボードゲームみたいでしょ？', '……楽しそうな顔してるね。それ、本物？　それとも演技？　――なーんて、冗談冗談！'],
-      ma: ['パリだよパリ！　あんた見た？　パン屋さんのクロワッサン、窓いっぱいに並んでたじゃん！', 'エッフェル塔をバックに写真撮りたいんだけど、ぜんぜん画面に入りきらないの！　ちょっと、もっと下がって！', 'ここのカフェ、オシャレすぎて逆に入りにくいんだけど……あんた、一緒に来てよ！'] },
-    beijing: {
-      sp: ['ニーハオ♪　胡同の路地ってさ、迷路みたいで最高。迷子になった人の顔を見るのが一番の楽しみなの。……キミは迷わないでね？　つまらないから。', '鼓楼の太鼓はね、昔は時間を知らせてたんだって。ドーン、ドーンって。……幕が上がる合図みたいで、ゾクゾクしない？', 'シャンチーって知ってる？　駒が全部、自分の役をわかって動くの。……ふふ、人間よりずっと素直だよねぇ。'],
-      ma: ['ねぇねぇ、さっき食べた肉まん、超大きかったんだけど！　あんたも食べた！？', '赤い提灯がずーっと続いてるの、めっちゃ写真映えするじゃん！　はい、チーズ！', 'この路地、さっきも通った気がする……。え、ウチら迷ってないよね！？'] },
-    akiba: {
-      sp: ['いらっしゃーい♪　秋葉原ってさ、光も音もぜーんぶ派手で、あたし向きの舞台だと思わない？', 'クレーンゲームってね、取れそうで取れないのが一番おもしろいの。……人生とおんなじ。ふふっ。', 'あのアニメの看板の子、かわいいよねぇ。……でもさ、看板の笑顔って、ずっと同じ顔のままなんだよ。疲れないのかな。'],
-      ma: ['うわっ、ここ全部ゲームとアニメのお店！？　テンション上がるじゃん！', 'ガチャガチャ回したら同じのが3回出たんだけど……ちょっと、笑わないでよ！', 'カメラの新しいレンズ見てたら、時間なくなっちゃった。……あ、あんたも何か買った？'] },
-    ny: {
-      sp: ['ハーイ、ニューヨークへようこそ♪　ここはブロードウェイの街。毎晩どこかで幕が上がって、誰かが主役になるの。', 'イエローキャブってさぁ、街中を走り回るエキストラみたい。……あ、今の聞いた？　クラクション、拍手みたいでいいよねぇ。', '大きなクリスマスツリー、見た？　……キラキラしてて綺麗。でもね、片づけられる日のことを考えちゃうんだ。……なーんて、今のはナシ！'],
-      ma: ['ニューヨーク、ビル高すぎじゃない！？　首が痛くなっちゃうよ！', '公園のメリーゴーラウンド、乗った？　あれ、写真に撮るとめっちゃエモいんだって！', 'ホットドッグ買ったら、思ってたより超おっきかった……。あんた、半分食べる？'] }
-  };
-  const CHR_DUO = {
-    tokyo: [['ma', 'ちょっと火花！　またウチのおだんご勝手に食べたでしょ！'], ['sp', 'えー？　あれは「食べられる役」だったんだよ。あたしは台本どおり動いただけ♪'], ['ma', 'そんな台本ないから！']],
-    paris: [['sp', 'なのかちゃん、そのベレー帽、似合ってるねぇ。パリジェンヌの役？'], ['ma', 'えへへ、でしょでしょ！　……って、からかってないよね？'], ['sp', 'さぁ、どうかな〜？']],
-    beijing: [['ma', '火花、この路地どっち行けばいいかわかる？'], ['sp', 'もちろん。……右。いや、左かも。どっちが面白いと思う？'], ['ma', '面白さで道を選ばないでよ！']],
-    akiba: [['sp', 'ねぇなのかちゃん、あのクレーンゲーム、取ってあげよっか？'], ['ma', 'ほんと！？　……って、それ、さっきウチが千円使ったやつじゃん！'], ['sp', 'ふふっ、前フリご苦労さま♪']],
-    ny: [['ma', '見て見て、タイムズスクエアみたいな広場！　写真撮ろ、火花も入って！'], ['sp', 'いいよぉ。じゃあ、あたしは一番目立つポーズで――'], ['ma', '真ん中取らないで！　ウチが主役なの！']]
-  };
-  const CHR_PIC = { sp: ["assets/pic1.webp", "assets/pic2.webp"], ma: ["assets/pic3.webp", "assets/pic4.webp"] };
-  const CHR_NAME = { sp: '火花', ma: '三月なのか' };
-  const CHR_SMILE = /[♪！!]|ふふ|やった|えへへ|笑/;
-  /* ---------- 会話シーン：ゲーム画面をぼかして、立ち絵（引き／アップ）と台詞を出す ---------- */
-  function cutEl() {
-    let el = document.getElementById('wgCut'); if (el) return el;
-    const st = document.createElement('style');
-    st.textContent = '#wgCut{position:fixed;inset:0;z-index:9380;overflow:hidden;backdrop-filter:blur(7px) brightness(.82) saturate(1.05);-webkit-backdrop-filter:blur(7px) brightness(.82);opacity:0;transition:opacity .35s;cursor:pointer;user-select:none}' +
-      '#wgCut.on{opacity:1}#wgCut[hidden]{display:none}' +
-      '#wgCut .pic{position:absolute;transition:all .45s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}' +
-      '#wgCut .pic.wide{height:104vh;bottom:-6vh;transform:translateX(-50%)}#wgCut .pic.wide.r{left:72%}#wgCut .pic.wide.l{left:28%}' +
-      '#wgCut .pic.close{height:290vh;top:-4vh;left:50%;transform:translateX(-50%)}' +
-      '#wgCut .pic.dim{filter:brightness(.55) drop-shadow(0 10px 24px rgba(0,0,0,.45))}' +
-      '#wgCut .shade{position:absolute;left:0;right:0;bottom:0;height:32vh;background:linear-gradient(to bottom,rgba(8,10,24,0),rgba(8,10,24,.82))}' +
-      '#wgCut .nm{position:absolute;left:0;right:0;bottom:calc(16vh + 34px);text-align:center;font:700 clamp(20px,3.2vw,32px) var(--jp-display,serif);color:#f0d796;letter-spacing:.08em;text-shadow:0 2px 6px rgba(0,0,0,.6)}' +
-      '#wgCut .ln{position:absolute;left:10%;right:10%;bottom:calc(16vh + 24px);height:1px;background:linear-gradient(90deg,transparent,rgba(230,210,160,.7),transparent)}' +
-      '#wgCut .tx{position:absolute;left:8%;right:8%;bottom:8vh;text-align:center;font:600 clamp(16px,2.3vw,24px)/1.6 sans-serif;color:#f5f5fa;text-shadow:0 2px 6px rgba(0,0,0,.7);min-height:2.2em}' +
-      '#wgCut .nx{position:absolute;left:50%;bottom:3vh;width:0;height:0;border:9px solid transparent;border-top:11px solid #f0d796;transform:translateX(-50%);animation:cutB 1s infinite}' +
-      '#wgCut .sk{position:absolute;top:14px;right:16px;padding:6px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;font-size:13px;cursor:pointer}' +
-      '@keyframes cutB{50%{transform:translate(-50%,5px)}}@media (max-aspect-ratio:1/1){#wgCut .pic.wide{height:80vh;bottom:-2vh}#wgCut .pic.close{height:200vh}}';
-    document.head.appendChild(st);
-    el = document.createElement('div'); el.id = 'wgCut'; el.hidden = true;
-    el.innerHTML = '<img class="pic a"><img class="pic b"><div class="shade"></div><div class="nm"></div><div class="ln"></div><div class="tx"></div><div class="nx"></div><button class="sk">スキップ ▶▶</button>';
-    document.body.appendChild(el); return el;
-  }
-  /* lines: [[k, text, 'wide'|'close'], ...] */
-  function chrScene(lines) {
-    return new Promise(res => {
-      const el = cutEl(), A = el.querySelector('.a'), B = el.querySelector('.b'), nm = el.querySelector('.nm'), tx = el.querySelector('.tx');
-      const ks = [...new Set(lines.map(l => l[0]))], side = {}; ks.forEach((k, i) => side[k] = ks.length > 1 ? (i ? 'r' : 'l') : 'r');
-      const imgOf = { [ks[0]]: A }; if (ks[1]) imgOf[ks[1]] = B; else B.style.display = 'none';
-      if (ks[1]) B.style.display = '';
-      const lock0 = W.lock; W.lock = true; el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
-      let i = -1, iv = null, full = true;
-      const end = () => { clearInterval(iv); el.classList.remove('on'); setTimeout(() => { el.hidden = true; }, 350); W.lock = lock0; document.removeEventListener('keydown', key); res(); };
-      const next = () => {
-        if (!full) { clearInterval(iv); tx.textContent = lines[i][1]; full = true; return; }
-        i++; if (i >= lines.length) return end();
-        const [k, t, mode] = lines[i], close = mode === 'close';
-        ks.forEach(q => { const im = imgOf[q]; if (q === k) { im.src = CHR_PIC[q][!close && CHR_SMILE.test(t) ? 1 : 0]; im.className = 'pic ' + (q === ks[0] ? 'a ' : 'b ') + (close ? 'close' : 'wide ' + side[q]); im.style.opacity = 1; }
-          else { im.className = 'pic ' + (q === ks[0] ? 'a ' : 'b ') + 'wide dim ' + side[q]; im.style.opacity = close ? 0 : 1; } });
-        nm.textContent = CHR_NAME[k]; tx.textContent = ''; full = false; let n = 0;
-        iv = setInterval(() => { n++; tx.textContent = t.slice(0, n); if (n >= t.length) { clearInterval(iv); full = true; } }, 32);
-      };
-      const key = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E') { e.preventDefault(); next(); } };
-      el.onclick = e => { if (e.target.classList.contains('sk')) return end(); next(); };
-      document.addEventListener('keydown', key); next();
-    });
-  }
-  const CHR_SEEN = {};
-  /* 街に着いたとき、たまに（4割くらい）2人のどちらか・ときどき2人が話しかけてくる */
-  function chrPlace(place) {
-    if (!CHR_LINES[place] || window.__chrOff) return;
-    const roll = window.__chrForce != null ? window.__chrForce : Math.random();
-    if (roll > .42) return;
-    const who = roll < .14 ? 'duo' : roll < .28 ? 'sp' : 'ma';
-    const n = CHR_SEEN[place] = (CHR_SEEN[place] || 0) + 1, L = CHR_LINES[place];
-    let lines;
-    if (who === 'duo') lines = CHR_DUO[place].map(([k, t], j) => [k, t, 'wide']);
-    else { const arr = L[who], a = arr[n % arr.length], b = arr[(n + 1) % arr.length]; const cz = t => /^……/.test(t) || (/……|\?|？/.test(t) && !CHR_SMILE.test(t)) ? 'close' : 'wide'; lines = [[who, a, 'wide'], [who, b, cz(b)]]; }
-    const myPlace = W.place;
-    const tryStart = (k) => { if (W.place !== myPlace) return; const busy = ($('wgDlg') && !$('wgDlg').hidden) || ($('wgAdv') && !$('wgAdv').hidden) || W.sitting || document.querySelector('#wgRes:not([hidden])');
-      if (busy) { if (k < 20) setTimeout(() => tryStart(k + 1), 1500); return; } chrScene(lines); };
-    setTimeout(() => tryStart(0), 3500);
-  }
   /* =====================================================================
      おつかい（ストーリーの途中で必ず通る、街を歩きまわるクエスト）
      ===================================================================== */
