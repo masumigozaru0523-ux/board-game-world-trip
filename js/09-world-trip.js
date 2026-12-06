@@ -1726,6 +1726,18 @@
     /* アメリカの空港（やわらかなエレピ） */
     D('ny_air', { bpm: 88, bars: 4, prog: [[65, 'M7'], [64, 'm7'], [62, 'm7'], [67, 'd7']],
       f(b, s, t, d) { const c = ch(...this.prog[b % 4]); if (s === 0 || s === 10) c.forEach((n, i) => v('ep', n, t + i * .015, d * 6, .06, .5)); if (s % 4 === 0) v('bass', c[0] - 24 + (s === 8 ? 7 : 0), t, d * 3.5, .22); if (s % 2 === 0) dr('brush', t, .3); if (s === 12 && b % 2) v('bell', 84, t, d * 4, .03, .8); } });
+    /* インド：街（シタール風のつま弾き・ドローン・タブラ風のリズム。ラーガ・カーフィー） */
+    D('in_city', { bpm: 168, bars: 8, spb: 16,
+      mel: [[62, 0, 64, 0, 65, 0, 67, 69, 0, 67, 65, 0, 64, 0, 62, 0], [69, 0, 0, 72, 0, 70, 69, 0, 67, 0, 65, 0, 67, 0, 0, 0], [74, 0, 72, 70, 0, 69, 0, 67, 0, 69, 70, 0, 69, 0, 67, 65], [64, 0, 65, 0, 67, 0, 0, 65, 64, 0, 62, 0, 0, 0, 0, 0]],
+      f(b, s, t, d) { const pat = { 0: 'doum', 3: 'tek', 6: 'doum', 8: 'tek', 10: 'ka', 12: 'doum', 14: 'tek' }; if (pat[s]) dr(pat[s], t, pat[s] === 'doum' ? .5 : .3); if (s % 2 === 1 && Math.random() < .3) dr('ka', t, .15);
+        if (s === 0) { v('pad', 50, t, d * 16, .05, .6); v('pad', 57, t, d * 16, .04, .6); v('bass', 38, t, d * 6, .22); } if (s === 8) v('oud', 62, t, d * 2, .08, .3);
+        const m = this.mel[b % 4][s]; if (m && b >= 1) v('oud', m + (b >= 4 ? 12 : 0), t, d * 2.2, .15, .35); if (b >= 4 && m && s % 4 === 0) v('flute', m + 12, t, d * 3, .05, .4); } });
+    /* インド：空港（ゆったりしたドローンとフルート） */
+    D('in_air', { bpm: 84, bars: 4, spb: 8, mel: [[74, 0, 72, 0, 69, 0, 0, 0], [67, 0, 69, 0, 70, 0, 69, 0], [67, 0, 65, 0, 64, 0, 0, 0], [62, 0, 0, 0, 0, 0, 0, 0]],
+      f(b, s, t, d) { if (s === 0) { v('pad', 50, t, d * 8, .05, .8); v('pad', 57, t, d * 8, .04, .8); } const m = this.mel[b % 4][s]; if (m) v('flute', m, t, d * 2.5, .05, .5); if (s % 4 === 0) dr('doum', t, .25); if (s === 6) dr('tek', t, .15); } });
+    /* インド：対局（速いタブラ） */
+    D('in_battle', { bpm: 150, bars: 4, riff: [62, 0, 65, 67, 69, 0, 67, 65, 64, 0, 62, 64, 65, 0, 64, 62],
+      f(b, s, t, d) { const n = this.riff[s]; if (n) v('oud', n + (b === 2 ? 5 : b === 3 ? 7 : 0), t, d * 1.4, .13, .25); if (s % 4 === 0) dr('doum', t, .55); if (s % 4 === 2) dr('tek', t, .35); if (s % 2 === 1) dr('ka', t, .18); if (s === 0) v('pad', 50 + (b === 2 ? 5 : b === 3 ? 7 : 0), t, d * 16, .05, .5); } });
     /* アメリカルートの対戦（ファンク） */
     D('us_battle', { bpm: 108, bars: 4, prog: [[52, 'm7'], [52, 'm7'], [57, 'd7'], [55, 'M7']], bl: [40, 0, 0, 52, 0, 40, 0, 43, 45, 0, 47, 0, 40, 0, 52, 50],
       f(b, s, t, d) { const c = ch(...this.prog[b % 4]), tr = c[0] - 52; const n = this.bl[s]; if (n) v('slap', n + tr, t, d * 1.2, .4); if (s === 2 || s === 6 || s === 11 || s === 14) c.forEach((x, i) => v('ep', x + 12, t + i * .006, d * .7, .05, .2));
@@ -2121,14 +2133,14 @@
   /* タクシーの窓から見える流れる景色（横に長い一枚絵） */
   function panorama(cc) {
     const W = 2560, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); let sd = 5 + cc.length; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    const SK = { us: ['#1a2450', '#5a5a8a', '#e8a070'], jp: ['#1a1a48', '#8a4a6a', '#f0a060'], fr: ['#5a7ab8', '#e8b890', '#ffd8a8'], tr: ['#5a8ac8', '#f0c8a0', '#ffe0b0'], cn: ['#7aaad8', '#d8e4ec', '#f4ecd8'], gh: ['#5aa0e0', '#bfe0f0', '#fff0d0'] }[cc];
+    const SK = { us: ['#1a2450', '#5a5a8a', '#e8a070'], jp: ['#1a1a48', '#8a4a6a', '#f0a060'], fr: ['#5a7ab8', '#e8b890', '#ffd8a8'], tr: ['#5a8ac8', '#f0c8a0', '#ffe0b0'], cn: ['#7aaad8', '#d8e4ec', '#f4ecd8'], gh: ['#5aa0e0', '#bfe0f0', '#fff0d0'], in: ['#6a9ad0', '#f0c890', '#ffe4b8'] }[cc];
     const gr = g.createLinearGradient(0, 0, 0, 480); SK.forEach((s, i) => gr.addColorStop(i / 2, s)); g.fillStyle = gr; g.fillRect(0, 0, W, 480);
     g.fillStyle = 'rgba(0,0,0,.18)'; for (let x = 0; x < W; x += 30 + r() * 60) { const h = 40 + r() * 140; g.fillRect(x, 420 - h, 30 + r() * 50, h); }
     for (let x = 0; x < W;) { const w = 120 + r() * 160, h = 160 + r() * 200; let col;
       if (cc === 'fr') { col = ['#e6d8bc', '#ddd0b0', '#eadfc6'][(r() * 3) | 0]; g.fillStyle = col; g.fillRect(x, 470 - h, w, h); g.fillStyle = '#6a7684'; g.fillRect(x - 4, 450 - h, w + 8, 24); for (let j = 0; j < h / 40 - 1; j++) for (let i = 0; i < w / 34 - 1; i++) { g.fillStyle = '#3a4a5a'; g.fillRect(x + 12 + i * 34, 480 - h + j * 40, 16, 26); } g.fillStyle = ['#8a2a2a', '#2a5a3a', '#2a3a6a'][(r() * 3) | 0]; g.fillRect(x, 430, w, 14); }
       else if (cc === 'tr') { col = ['#d8784a', '#e8c070', '#8ab0a0', '#c85a5a', '#a0b8d8'][(r() * 5) | 0]; g.fillStyle = col; g.fillRect(x, 470 - h * .7, w, h * .7); g.fillStyle = '#a8502a'; g.beginPath(); g.moveTo(x - 6, 470 - h * .7); g.lineTo(x + w / 2, 440 - h * .7); g.lineTo(x + w + 6, 470 - h * .7); g.fill(); for (let i = 0; i < w / 30 - 1; i++) { g.fillStyle = '#f4ecd8'; g.fillRect(x + 10 + i * 30, 490 - h * .7, 18, 30); } }
       else if (cc === 'cn') { g.fillStyle = '#8a8a8e'; g.fillRect(x, 400, w, 70); g.fillStyle = '#4a4a52'; g.beginPath(); g.moveTo(x - 10, 400); g.quadraticCurveTo(x + w / 2, 385, x + w + 10, 400); g.lineTo(x + w, 390); g.lineTo(x, 390); g.fill(); if (r() < .5) { g.fillStyle = '#b2221c'; g.fillRect(x + w / 2 - 16, 420, 32, 50); g.fillStyle = '#d8302a'; g.beginPath(); g.ellipse(x + w / 2 - 30, 410, 8, 11, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(x + w / 2 + 30, 410, 8, 11, 0, 0, 7); g.fill(); } if (r() < .4) { g.fillStyle = '#c8c4bc'; g.fillRect(x, 470 - h, w * .8, h - 70); for (let j = 0; j < 8; j++) { g.fillStyle = '#5a6a7a'; g.fillRect(x + 8, 480 - h + j * 22, w * .8 - 16, 8); } } }
-      else if (cc === 'gh') { col = ['#e86a3a', '#3aa0c8', '#e8c040', '#8ac04a', '#c84a7a', '#f0e0c0'][(r() * 6) | 0]; g.fillStyle = col; g.fillRect(x, 470 - h * .45, w, h * .45); g.fillStyle = '#8a8a84'; g.fillRect(x - 10, 460 - h * .45, w + 20, 12); g.fillStyle = '#2a1e14'; g.fillRect(x + 12, 480 - h * .3, w - 24, h * .3 - 10); if (r() < .4) { g.strokeStyle = '#6a5a3a'; g.lineWidth = 8; g.beginPath(); g.moveTo(x + w / 2, 470); g.lineTo(x + w / 2 + 10, 200); g.stroke(); for (let k = 0; k < 7; k++) { g.save(); g.translate(x + w / 2 + 10, 200); g.rotate(k * .9); g.fillStyle = '#3a7a2a'; g.beginPath(); g.ellipse(50, 0, 60, 10, .3, 0, 7); g.fill(); g.restore(); } } }
+      else if (cc === 'gh' || cc === 'in') { col = ['#e86a3a', '#3aa0c8', '#e8c040', '#8ac04a', '#c84a7a', '#f0e0c0'][(r() * 6) | 0]; g.fillStyle = col; g.fillRect(x, 470 - h * .45, w, h * .45); g.fillStyle = '#8a8a84'; g.fillRect(x - 10, 460 - h * .45, w + 20, 12); g.fillStyle = '#2a1e14'; g.fillRect(x + 12, 480 - h * .3, w - 24, h * .3 - 10); if (r() < .4) { g.strokeStyle = '#6a5a3a'; g.lineWidth = 8; g.beginPath(); g.moveTo(x + w / 2, 470); g.lineTo(x + w / 2 + 10, 200); g.stroke(); for (let k = 0; k < 7; k++) { g.save(); g.translate(x + w / 2 + 10, 200); g.rotate(k * .9); g.fillStyle = '#3a7a2a'; g.beginPath(); g.ellipse(50, 0, 60, 10, .3, 0, 7); g.fill(); g.restore(); } } }
       else { g.fillStyle = ['#2a2440', '#3a3050', '#20203a'][(r() * 3) | 0]; g.fillRect(x, 470 - h, w, h); for (let j = 0; j < h / 18 - 1; j++) for (let i = 0; i < w / 14 - 1; i++) if (r() < .5) { g.fillStyle = 'rgba(255,214,140,' + (.4 + r() * .5) + ')'; g.fillRect(x + 6 + i * 14, 480 - h + j * 18, 6, 8); } if (r() < .4) { g.fillStyle = ['#ff5a5a', '#5ad0ff', '#ffd25a'][(r() * 3) | 0]; g.fillRect(x + w * .3, 480 - h, 14, Math.min(120, h - 20)); } }
       x += w + 6 + r() * 20; }
     g.fillStyle = '#3a3a40'; g.fillRect(0, 470, W, 250); g.fillStyle = cc === 'gh' ? '#b86a3a' : '#8a8478'; g.fillRect(0, 470, W, 30); for (let x = 0; x < W; x += 140) { g.fillStyle = '#e8e4d8'; g.fillRect(x, 600, 70, 8); }
@@ -7278,7 +7290,7 @@ else
 #wgTut .dots{display:flex;gap:5px;justify-content:center;margin:10px 0 6px}#wgTut .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}#wgTut .dots i.on{background:#ffd98a}
 #wgTut .bt{display:flex;gap:8px;justify-content:space-between;margin-top:8px}#wgTut .bt button{flex:1;padding:11px;border-radius:999px;border:1px solid rgba(255,217,138,.5);background:rgba(255,255,255,.06);color:#fff;font-weight:700;font-size:15px}#wgTut .bt button.p{background:linear-gradient(#ffcf6a,#e8902a);color:#2a1406;border:0}#wgTut .bt button:disabled{opacity:.3}`; document.head.appendChild(s); }
     let i = 0; const ov = mk('wgTut', '', '<div class="bx"><div class="hd"><b id="tuT"></b><small id="tuN"></small></div><canvas id="tuC" width="360" height="360"></canvas><div class="tx" id="tuX"></div><div class="ak"><img src="' + _img('sora') + '" alt=""><div id="tuA"></div></div><div class="dots" id="tuD"></div><div class="bt"><button id="tuP">◀ もどる</button><button id="tuS">スキップ</button><button class="p" id="tuNx">つぎへ ▶</button></div></div>'); ov.hidden = false;
-    const AK = { shogi: 'いっしょに覚えましょう！　駒はひとつずつ動き方がちがうんです。', chess: 'チェスは将棋のいとこ。似ている駒もありますよ♪', gomoku: 'いちばんかんたんなゲーム！　でも奥が深いんです。', xiangqi: '中国の将棋です。駒をマスじゃなくて「線の上」に置くのがポイント！', tavla: 'サイコロで運が決まるけど、どのコマを動かすかが腕の見せどころ！', oware: '種をまいて、取って……畑仕事みたいなゲームです♪', puzzle: '落ちものパズル！　ブロックをきれいに積むと、気持ちいいんです♪', stg: 'ピコピコ、シューティング！　敵の弾をよけながら撃ちまくりましょう！', rhythm: '音楽に合わせてタップ！　リズムに乗るのがコツです♪', bowling: 'ボウリングはスワイプで投げます。ストライク、ねらいましょう！', darts: 'ダーツはねらって、止めて、はなす！　パブの定番ゲームです', billiards: 'ビリヤードのナインボール！　番号の小さい順に当てるのがルールです' };
+    const AK = { chaturanga: 'チャトランガは、チェスと将棋のおじいちゃん！　似ている駒をさがしてみて♪', shogi: 'いっしょに覚えましょう！　駒はひとつずつ動き方がちがうんです。', chess: 'チェスは将棋のいとこ。似ている駒もありますよ♪', gomoku: 'いちばんかんたんなゲーム！　でも奥が深いんです。', xiangqi: '中国の将棋です。駒をマスじゃなくて「線の上」に置くのがポイント！', tavla: 'サイコロで運が決まるけど、どのコマを動かすかが腕の見せどころ！', oware: '種をまいて、取って……畑仕事みたいなゲームです♪', puzzle: '落ちものパズル！　ブロックをきれいに積むと、気持ちいいんです♪', stg: 'ピコピコ、シューティング！　敵の弾をよけながら撃ちまくりましょう！', rhythm: '音楽に合わせてタップ！　リズムに乗るのがコツです♪', bowling: 'ボウリングはスワイプで投げます。ストライク、ねらいましょう！', darts: 'ダーツはねらって、止めて、はなす！　パブの定番ゲームです', billiards: 'ビリヤードのナインボール！　番号の小さい順に当てるのがルールです' };
     const show = () => { const s = L[i]; $('tuT').textContent = (GNAME[game] || '') + '　' + s.t; $('tuN').textContent = (i + 1) + ' / ' + L.length; $('tuX').innerHTML = s.x; $('tuA').textContent = s.n || (i === 0 ? AK[game] : i === L.length - 1 ? 'これで準備OK！　わからなくなったら、いつでも「ルール」から見られますよ' : ['なるほど、ですね！', 'ここ、大事なところです！', '覚えられそうですか？', 'ゆっくりで大丈夫ですよ'][i % 4]);
       $('tuD').innerHTML = L.map((_, k) => '<i class="' + (k === i ? 'on' : '') + '"></i>').join(''); $('tuP').disabled = i === 0; $('tuNx').textContent = i === L.length - 1 ? (done ? (MG[game] ? 'ゲームへ！' : '対局へ！') : 'わかった！') : 'つぎへ ▶'; tutDraw($('tuC'), s.d); try { SFX.blip && SFX.blip(); } catch (e) {} };
     const close = () => { ov.hidden = true; G.tut[game] = 1; save(); done && done(); };
@@ -7288,7 +7300,7 @@ else
   /* 初めて遊ぶゲームなら、先にルール説明 */
   function withTut(game, go) { G.tut = G.tut || {}; if (!G.tut[game] && TUT[game]) openTut(game, go); else go(); }
   function rulesMenu() {
-    const gl = unlockedGames(); const p = page('wgZk', 'ルール説明', '<div style="font-size:13px;color:#aab3d0;margin-bottom:10px">あかねが図を使って、ひとつずつ説明します。</div>' + ['shogi', 'gomoku', 'chess', 'xiangqi', 'tavla', 'oware', 'puzzle', 'stg', 'rhythm', 'bowling', 'darts', 'billiards'].filter(k => TUT[k] && (!MG[k] || true)).map(k => '<div class="mrow"><span style="font-size:24px">' + { shogi: '☗', gomoku: '⚫', chess: '♞', xiangqi: '帥', tavla: '🎲', oware: '🌰', puzzle: '🧱', stg: '🚀', rhythm: '🎵', bowling: '🎳', darts: '🎯', billiards: '🎱' }[k] + '</span><span style="flex:1"><b>' + GNAME[k] + '</b><small>' + ((gl.indexOf(k) >= 0 || (MG[k] && Object.keys(RIV).some(id => RIV[id].game === k && G.met[RIV[id].ch]))) ? (G.tut && G.tut[k] ? '説明を見た' : 'まだ見ていません') : '旅で出会うと解放') + '</small></span><button data-r="' + k + '"' + ((gl.indexOf(k) < 0 && !(MG[k] && Object.keys(RIV).some(id => RIV[id].game === k && G.met[RIV[id].ch]))) ? ' disabled' : '') + '>見る</button></div>').join(''), 'menu');
+    const gl = unlockedGames(); const p = page('wgZk', 'ルール説明', '<div style="font-size:13px;color:#aab3d0;margin-bottom:10px">あかねが図を使って、ひとつずつ説明します。</div>' + ['shogi', 'gomoku', 'chess', 'xiangqi', 'tavla', 'oware', 'chaturanga', 'puzzle', 'stg', 'rhythm', 'bowling', 'darts', 'billiards'].filter(k => TUT[k] && (!MG[k] || true)).map(k => '<div class="mrow"><span style="font-size:24px">' + { shogi: '☗', gomoku: '⚫', chess: '♞', xiangqi: '帥', tavla: '🎲', oware: '🌰', puzzle: '🧱', stg: '🚀', rhythm: '🎵', bowling: '🎳', darts: '🎯', billiards: '🎱' }[k] + '</span><span style="flex:1"><b>' + GNAME[k] + '</b><small>' + ((gl.indexOf(k) >= 0 || (MG[k] && Object.keys(RIV).some(id => RIV[id].game === k && G.met[RIV[id].ch]))) ? (G.tut && G.tut[k] ? '説明を見た' : 'まだ見ていません') : '旅で出会うと解放') + '</small></span><button data-r="' + k + '"' + ((gl.indexOf(k) < 0 && !(MG[k] && Object.keys(RIV).some(id => RIV[id].game === k && G.met[RIV[id].ch]))) ? ' disabled' : '') + '>見る</button></div>').join(''), 'menu');
     p.querySelectorAll('[data-r]').forEach(b => b.onclick = () => openTut(b.dataset.r));
   }
   window.__wgTut = openTut;
@@ -7834,7 +7846,7 @@ else
   );
   { const m8 = MIS.find(m => m.id === 'm8'); if (m8) { m8.t = '第一章の★を9個すべて集める'; m8.ok = () => EP.filter(e => e.ch === 1).reduce((a, e) => a + ((G.ep[e.id] && G.ep[e.id].stars) || []).filter(Boolean).length, 0) >= 9; m8.pr = () => EP.filter(e => e.ch === 1).reduce((a, e) => a + ((G.ep[e.id] && G.ep[e.id].stars) || []).filter(Boolean).length, 0) + '/9'; } }
   const chDone = n => { const l = EP.filter(e => e.ch === n); return l.length && l.every(e => G.ep[e.id] && G.ep[e.id].done); };
-  const MAXCH = 5; const chOpen = n => n <= MAXCH && (n === 1 || (n < 4 ? chDone(n - 1) : chDone(3) && !!G.route && (rtCh(G.route) === n || chDone(rtCh(G.route)))));
+  const MAXCH = 6; const chOpen = n => n <= MAXCH && (n === 1 || (n === 6 ? chDone(4) && chDone(5) : n < 4 ? chDone(n - 1) : chDone(3) && !!G.route && (rtCh(G.route) === n || chDone(rtCh(G.route)))));
   const curChap = () => { const ni = nextEp(); return ni >= 0 ? EP[ni].ch : G.route ? rtCh(rtOther(G.route)) : 3; };
   /* 章の最初の話は、前の章の最後の話が終わっていれば開く（EPの並び順どおり） */
 
@@ -7844,7 +7856,7 @@ else
     if (place === 'tokyo') { buildTokyo(); tokyoExtras(); tokyoDetails(); asaDetails(); W.bounds = [-34, 34, -50, 46]; asaExtend(); asaDistricts(); try { asaModels(); } catch (e) { console.warn('trp', e); } W.surf = 'stone'; W.amb = 'tokyo'; }
     else if (place === 'haneda') { buildHaneda3(); hanedaRail(); } else if (place === 'cabin') buildCabin(); else if (place === 'train') buildTrain();
     else if (place === 'cdg') buildCDG3(); else if (place === 'ist') buildAirport('tr'); else if (place === 'pek') buildPEK3(); else if (place === 'acc') buildAirport('gh');
-    else if (place === 'akiba') buildAkiba(); else if (place === 'jfk') buildJFK3(); else if (place === 'ny') buildNY();
+    else if (place === 'del') { buildAirport('in'); P.x = -20; } else if (place === 'delhi') buildDelhi(); else if (place === 'akiba') buildAkiba(); else if (place === 'jfk') buildJFK3(); else if (place === 'ny') buildNY();
     else if (place === 'paris') { buildParis(); parisDetails(); } else if (place === 'istanbul') buildIstanbul(); else if (place === 'beijing') buildBeijing2(); else if (place === 'accra') buildAccra();
   }
   function collide(p, r) {
@@ -7915,19 +7927,19 @@ else
   function fly(toAir) { boardFlight(toAir, () => arrive(toAir)); }
   /* ---------- 出発便（クリアした章の国へ飛べる） ---------- */
   function departures() {
-    const inJP = ['haneda', 'tokyo', 'akiba'].indexOf(W.place) >= 0, ICON = ['', '🗼', '🥐', '🏮', '🎮', '🗽'], GAMES = { 1: '将棋・五目並べ', 2: 'チェス', 3: 'シャンチー', 4: 'パズル・シューティング・リズム', 5: 'ボウリング・ダーツ・ビリヤード' };
+    const inJP = ['haneda', 'tokyo', 'akiba'].indexOf(W.place) >= 0, ICON = ['', '🗼', '🥐', '🏮', '🎮', '🗽', '🐘'], GAMES = { 6: 'パッラングジ・チェス・チャトランガ', 1: '将棋・五目並べ', 2: 'チェス', 3: 'シャンチー', 4: 'パズル・シューティング・リズム', 5: 'ボウリング・ダーツ・ビリヤード' };
     const rows = CHAP.slice().sort((a, b) => chNo(a.n) - chNo(b.n)).map(c => { const open = chOpen(c.n), here = (chapOf(W.place || 'haneda').n === c.n) || (inJP && c.cc === 'jp'), atAir = PLACE[W.place] && PLACE[W.place].air;
       let btn = ''; if (open) { if (!here) btn = '<button class="p" data-fl="' + c.air + '">出発</button>'; else if (atAir && W.place === c.air) btn = '<button class="p" data-tx="' + c.city + '">街へ</button>'; else if (!atAir && W.place !== c.city && c.cc === 'jp') btn = '<button class="p" data-tx="' + c.city + '">タクシー</button>'; else if (!atAir) btn = '<button class="p" data-ap="' + c.air + '">空港へ</button>'; }
       return '<div class="row"><span style="font-size:22px">' + (open ? ICON[c.n] : '🔒') + '</span><span><b>第' + chNo(c.n) + '章　' + c.name + '（' + c.en + '）</b><small>' + (open ? GAMES[c.n] + (here ? '　・いまいる国' : '') : (c.n > 3 && !G.route ? '第三章「北京」の最後に選べます' : '前の章をクリアすると出発できます')) + '</small></span>' + btn + '</div>'; }).join('');
     const p = mk('wgPop', '', '<div class="bx"><h2>✈ 出発便のご案内</h2><div style="font-size:12px;color:#aab3d0;margin-bottom:8px">章をクリアすると、次の国への便が出ます。</div>' + rows +
-      '<div class="row" style="opacity:.5"><span style="font-size:22px">🔒</span><span><b>第六章　？？？</b><small>近日公開</small></span></div><div style="text-align:right;margin-top:12px"><button id="wgPc">とじる</button></div></div>');
+      '<div class="row" style="opacity:.5"><span style="font-size:22px">🔒</span><span><b>最終章　？？？</b><small>近日公開</small></span></div><div style="text-align:right;margin-top:12px"><button id="wgPc">とじる</button></div></div>');
     $('wgPc').onclick = () => p.hidden = true;
     p.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { p.hidden = true; walkDone = null; W.goal = null; fly(b.dataset.fl); });
     p.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => { p.hidden = true; if (W.place === 'akiba' && b.dataset.ap === 'haneda') return trainRide('haneda', () => arrive('haneda')); taxi(b.dataset.ap); });
     p.querySelectorAll('[data-tx]').forEach(b => b.onclick = () => { p.hidden = true; walkDone = null; W.goal = null; if (b.dataset.tx === 'akiba' && W.place === 'haneda') return trainRide('akiba', () => arrive('akiba')); taxi(b.dataset.tx); });
   }
   function freeWalk() {
-    const L = { 1: [['haneda', '✈️', '東京国際空港（羽田）'], ['tokyo', '🏮', '浅草・仲見世通り']], 2: [['cdg', '✈️', 'パリ＝シャルル・ド・ゴール空港'], ['paris', '🥐', 'パリ・左岸の大通り']], 3: [['pek', '✈️', '北京大興国際空港'], ['beijing', '🏯', '北京・胡同と王府井']], 4: [['akiba', '🎮', '秋葉原・電気街']], 5: [['jfk', '✈️', 'ジョン・F・ケネディ国際空港'], ['ny', '🗽', 'ニューヨーク・ミッドタウン']] };
+    const L = { 1: [['haneda', '✈️', '東京国際空港（羽田）'], ['tokyo', '🏮', '浅草・仲見世通り']], 2: [['cdg', '✈️', 'パリ＝シャルル・ド・ゴール空港'], ['paris', '🥐', 'パリ・左岸の大通り']], 3: [['pek', '✈️', '北京大興国際空港'], ['beijing', '🏯', '北京・胡同と王府井']], 4: [['akiba', '🎮', '秋葉原・電気街']], 5: [['jfk', '✈️', 'ジョン・F・ケネディ国際空港'], ['ny', '🗽', 'ニューヨーク・ミッドタウン']], 6: [['del', '✈️', 'インディラ・ガンディー国際空港'], ['delhi', '🐘', 'デリー・チャンドニー・チョーク']] };
     const rows = CHAP.slice().sort((a, b) => chNo(a.n) - chNo(b.n)).map(c => { const open = chOpen(c.n), first = EP.find(e => e.ch === c.n), firstOk = !!(first && G.ep[first.id] && G.ep[first.id].done);
       return '<div style="color:#ffd98a;margin:10px 0 2px">第' + chNo(c.n) + '章　' + c.name + '</div>' + L[c.n].map(([pl, ic, nm]) => { const ok = c.n === 1 ? (pl === 'haneda' || !!(G.ep.c1e3 && G.ep.c1e3.done)) : firstOk;
         return '<div class="row"><span style="font-size:24px">' + ic + '</span><span><b>' + nm + '</b><small>' + (ok ? (PLACE[pl].air ? '到着ロビー・その国らしいお店' : 'ライバルと再戦・街の人と話す') : open ? '第1話をクリアすると行けます' : 'ストーリーを進めると行けます') + '</small></span><button class="p" data-pl="' + pl + '"' + (ok ? '' : ' disabled') + '>行く</button></div>'; }).join(''); }).join('');
@@ -8103,7 +8115,7 @@ else
      ＋ 同じ端末で2人
      ===================================================================== */
   const ON = { pc: null, dc: null, game: 'shogi', me: 0, peer: '', ctl: null, shogi: false, mini: null, seed: 0 };
-  const unlockedGames = () => { const g = ['shogi', 'gomoku']; if (chDone(1) && chOpen(2) && (G.ep.c2e2 && G.ep.c2e2.done)) g.push('chess'); if (G.ep.c3e2 && G.ep.c3e2.done) g.push('tavla'); if (G.ep.c4e2 && G.ep.c4e2.done) g.push('xiangqi'); if (G.ep.c5e2 && G.ep.c5e2.done) g.push('oware'); return g; };
+  const unlockedGames = () => { const g = ['shogi', 'gomoku']; if (chDone(1) && chOpen(2) && (G.ep.c2e2 && G.ep.c2e2.done)) g.push('chess'); if (G.ep.c3e2 && G.ep.c3e2.done) g.push('tavla'); if (G.ep.c4e2 && G.ep.c4e2.done) g.push('xiangqi'); if (G.ep.c5e2 && G.ep.c5e2.done) g.push('oware'); if (G.ep.i4 && G.ep.i4.done) g.push('chaturanga'); return g; };
   async function pack(obj) { const s = JSON.stringify(obj); try { if (window.CompressionStream) { const cs = new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw')); const buf = new Uint8Array(await new Response(cs).arrayBuffer()); let b = ''; buf.forEach(x => b += String.fromCharCode(x)); return 'WG1z' + btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } } catch (e) {} return 'WG1r' + btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   async function unpack(code) { code = (code || '').trim().replace(/\s+/g, ''); const k = code.slice(0, 4), b = code.slice(4).replace(/-/g, '+').replace(/_/g, '/'); const pad = b + '==='.slice((b.length + 3) % 4); const bin = atob(pad); if (k === 'WG1z') { const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); const ds = new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return JSON.parse(await new Response(ds).text()); } if (k === 'WG1r') return JSON.parse(decodeURIComponent(escape(bin))); throw new Error('bad'); }
   function newPC() { try { ON.pc && ON.pc.close(); } catch (e) {} const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] }); ON.pc = pc; return pc; }
@@ -8498,7 +8510,7 @@ else
      ===================================================================== */
   const KAN = ['〇', '一', '二', '三', '四', '五', '六', '七'];
   const rtFirst = () => G.route || 'jp', rtOther = r => r === 'jp' ? 'us' : 'jp', rtCh = r => r === 'jp' ? 4 : 5;
-  function chNo(n) { return n < 4 ? n : (rtCh(rtFirst()) === n ? 4 : 5); }
+  function chNo(n) { return n < 4 || n > 5 ? n : (rtCh(rtFirst()) === n ? 4 : 5); }
   const rtDone = r => chDone(rtCh(r));
   /* 選んだルートの話を北京編のすぐあとに並べる（もう一方はそのあと） */
   function applyRoute() {
@@ -8508,7 +8520,7 @@ else
   /* 秋葉原へのタクシーは日本ルートのとき */
   function jpTaxi() { return chOpen(4) && (curChap() === 4 || W.place === 'akiba' || (G.ep.j1 && G.ep.j1.done && !(G.place === 'tokyo'))) ? 'akiba' : 'tokyo'; }
   /* 飛行時間 */
-  function flTime(a, b) { const AIRP = { tokyo: 'haneda', akiba: 'haneda', paris: 'cdg', beijing: 'pek', ny: 'jfk' }; a = AIRP[a] || a; b = AIRP[b] || b; const k = [a, b].sort().join('-'); return ({ 'haneda-pek': '約4時間・2,100km', 'jfk-pek': '約13時間・11,000km', 'haneda-jfk': '約13時間・10,800km', 'cdg-jfk': '約8時間・5,800km' })[k] || null; }
+  function flTime(a, b) { const AIRP = { tokyo: 'haneda', akiba: 'haneda', paris: 'cdg', beijing: 'pek', ny: 'jfk', delhi: 'del' }; a = AIRP[a] || a; b = AIRP[b] || b; const k = [a, b].sort().join('-'); return ({ 'haneda-pek': '約4時間・2,100km', 'jfk-pek': '約13時間・11,000km', 'haneda-jfk': '約13時間・10,800km', 'cdg-jfk': '約8時間・5,800km', 'del-haneda': '約9時間・5,900km', 'del-jfk': '約15時間・11,800km', 'cdg-del': '約8時間・6,600km', 'del-pek': '約6時間・3,800km' })[k] || null; }
 
   /* ---------- 登場人物 ---------- */
   Object.assign(CH, {
@@ -8580,7 +8592,7 @@ else
   /* かけら：先に行ったルートが第四、あとが第五 */
   const rItem = r => ({ dyn: () => { const n = rtDone(rtOther(r)) ? 5 : 4; return { item: 'はじまりの駒・第' + KAN[n] + 'のかけら', n }; } });
   /* 章の終わり：もう一方が終わっているかどうかで変わる */
-  const rEnd = (r, nextName) => ({ dyn: () => rtDone(rtOther(r)) ? { seq: [{ cg: 'grandpa' }, ['sojiro', '「五つそろったな。よくここまで来た」'], ['sojiro', '「残るは二つ。わしの旅の、いちばん最初と、いちばん最後の場所だ。——そこで、待っている」'], { bg: r === 'jp' ? 'bgAkibaNight' : 'bgNYNight' }, { show: 'sora', at: 'r' }, ['sora', 'いちばん最初と、いちばん最後……。相棒さん、おじいちゃんにもうすぐ会えますね'], { title: ['第五章 完', '第六章は近日公開'] }] }
+  const rEnd = (r, nextName) => ({ dyn: () => rtDone(rtOther(r)) ? { seq: [{ cg: 'grandpa' }, ['sojiro', '「五つそろったな。よくここまで来た」'], ['sojiro', '「残るは二つ。わしの旅の、いちばん最初と、いちばん最後の場所だ。——そこで、待っている」'], { bg: r === 'jp' ? 'bgAkibaNight' : 'bgNYNight' }, { show: 'sora', at: 'r' }, ['sora', 'いちばん最初と、いちばん最後……。相棒さん、おじいちゃんにもうすぐ会えますね'], ['sora', 'いちばん最初の場所……。おじいちゃんのノートに、インドの地図がはさまってました！'], { title: ['第五章 完', '次は、インドへ'] }] }
     : { seq: [['sora', 'もう一つのかけらは——' + nextName + '！'], ['me', '行こう。次の街へ'], { title: ['第四章 完', '次は、' + nextName + 'へ'] }] } });
 
   EP.push(
@@ -9107,6 +9119,347 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
   }
   window.__WGerr = { ERR, run: k => { window.__errDone = 0; errandRun(k).then(() => window.__errDone = 1); }, on: () => !!ERS, key: () => ERS && ERS.key, step: () => ERS && ERS.i, hit: () => errandHit(),
     skip: () => { if (!ERS) return; const res = ERS.res; ERS = null; W.goal = null; W.goalXZ = null; stopWorld(); res(); } };
+  /* =====================================================================
+     第六章 インド・デリー：盤のふるさと（チャトランガ）
+     ===================================================================== */
+
+  /* ======================= チャトランガ（古代インドの将棋・チェスのご先祖） ======================= */
+  (function () {
+    const N = -10, S = 10;
+    /* 1兵 2馬 3象（ななめ2マスをとびこえる） 4車 5臣（ななめ1マス） 6王 */
+    const DIRS = { 2: [-21, -19, -12, -8, 8, 12, 19, 21], 3: [-22, -18, 18, 22], 4: [-10, -1, 1, 10], 5: [-11, -9, 9, 11], 6: [-11, -10, -9, -1, 1, 9, 10, 11] };
+    const VAL = [0, 100, 300, 140, 500, 180, 0];
+    const sq = (f, r) => 21 + f + (7 - r) * 10, fileOf = q => (q % 10) - 1, rankOf = q => 7 - (((q / 10) | 0) - 2);
+    function init() { const b = new Array(120).fill(7); for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) b[sq(f, r)] = 0; const back = [4, 2, 3, 5, 6, 3, 2, 4]; for (let f = 0; f < 8; f++) { b[sq(f, 0)] = back[f]; b[sq(f, 1)] = 1; b[sq(f, 6)] = -1; b[sq(f, 7)] = -back[f]; } return { b, turn: 0, ply: 0, lostQ: [0, 0], last: null }; }
+    const own = (v, side) => side === 0 ? v > 0 && v < 7 : v < 0;
+    function attacked(b, q, by) {
+      const sg = by === 0 ? 1 : -1;
+      for (const d of (by === 0 ? [9, 11] : [-9, -11])) if (b[q + d] === sg * 1) return true;
+      for (const p of [2, 3, 5, 6]) for (const d of DIRS[p]) if (b[q + d] === sg * p) return true;
+      for (const d of DIRS[4]) { let t = q + d; while (b[t] === 0) t += d; if (b[t] === sg * 4) return true; }
+      return false;
+    }
+    const kingSq = (b, side) => b.indexOf(side === 0 ? 6 : -6);
+    function pseudo(s) {
+      const b = s.b, side = s.turn, out = [];
+      for (let q = 21; q < 99; q++) { const v = b[q]; if (!own(v, side)) continue; const p = Math.abs(v);
+        if (p === 1) { const fw = side === 0 ? N : S, last = side === 0 ? 6 : 1, r = rankOf(q), push = (t, c) => out.push(r === last ? { f: q, t, c, p: 5 } : { f: q, t, c });
+          if (b[q + fw] === 0) push(q + fw, 0);
+          [fw - 1, fw + 1].forEach(d => { const w = b[q + d]; if (w !== 7 && w !== 0 && !own(w, side)) push(q + d, w); }); continue; }
+        for (const d of DIRS[p]) { let t = q + d; while (b[t] !== 7) { const w = b[t]; if (w === 0) out.push({ f: q, t, c: 0 }); else { if (!own(w, side)) out.push({ f: q, t, c: w }); break; } if (p !== 4) break; t += d; } }
+      }
+      return out;
+    }
+    function apply(s, m) { const b = s.b.slice(), side = s.turn, sg = side === 0 ? 1 : -1, lostQ = s.lostQ.slice(); if (Math.abs(b[m.t]) === 5) lostQ[1 - side] = 1; b[m.t] = m.p ? sg * m.p : b[m.f]; b[m.f] = 0; return { b, turn: 1 - side, ply: s.ply + 1, lostQ, last: { f: m.f, t: m.t } }; }
+    function moves(s) { if (s._mv) return s._mv; const side = s.turn; return (s._mv = pseudo(s).filter(m => { const n = apply(s, m); return !attacked(n.b, kingSq(n.b, side), 1 - side); })); }
+    const inCheck = s => attacked(s.b, kingSq(s.b, s.turn), 1 - s.turn);
+    const bare = (b, side) => !b.some(v => v !== 7 && own(v, side) && Math.abs(v) !== 6);
+    function result(s) {
+      if (s._res !== undefined) return s._res; let r = null;
+      if (!moves(s).length) r = inCheck(s) ? { w: 1 - s.turn, why: 'チェックメイト' } : { w: -1, why: '動ける手がなくて引き分け' };
+      else if (bare(s.b, s.turn) && !bare(s.b, 1 - s.turn)) r = { w: 1 - s.turn, why: '裸の王（王しか残っていない）' };
+      else if (bare(s.b, 0) && bare(s.b, 1)) r = { w: -1, why: '王どうしで引き分け' };
+      else if (s.ply >= 260) r = { w: -1, why: '260手で引き分け' };
+      s._res = r; return r;
+    }
+    const PST = (p, q, side) => { const f = fileOf(q), r = side === 0 ? rankOf(q) : 7 - rankOf(q), cen = 3.5 - Math.max(Math.abs(f - 3.5), Math.abs(r - 3.5)); if (p === 1) return r * 10; if (p === 2 || p === 5) return cen * 10; if (p === 6) return -r * 4; return cen * 3; };
+    function evaluate(s) { let v = 0; for (let q = 21; q < 99; q++) { const w = s.b[q]; if (w === 0 || w === 7) continue; const sd = w > 0 ? 0 : 1, p = Math.abs(w); v += (sd === 0 ? 1 : -1) * (VAL[p] + PST(p, q, sd)); } if (bare(s.b, 0)) v -= 3000; if (bare(s.b, 1)) v += 3000; return s.turn === 0 ? v : -v; }
+    function order(s, ms) { const sc = m => (m.c ? 10 * VAL[Math.abs(m.c)] - VAL[Math.abs(s.b[m.f])] : 0) + (m.p ? 400 : 0); return ms.sort((a, b) => sc(b) - sc(a)); }
+    function evalq(s, alpha, beta, d, stats) { const sp = evaluate(s); if (d === 0 || sp >= beta) return sp; if (sp > alpha) alpha = sp; for (const m of order(s, pseudo(s).filter(m => m.c && Math.abs(m.c) !== 6))) { stats.n++; const v = -evalq(apply(s, m), -beta, -alpha, d - 1, stats); if (v >= beta) return v; if (v > alpha) alpha = v; if (stats.n > stats.max) break; } return alpha; }
+    const KJ = ['', '兵', '馬', '象', '車', '臣', '王'];
+    function piece(g, p, x, y, cs, wh) {
+      const R = cs * .4; g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 8; g.shadowOffsetY = 4;
+      const gr = g.createRadialGradient(x - R * .3, y - R * .35, R * .1, x, y, R); if (wh) { gr.addColorStop(0, '#fffaf0'); gr.addColorStop(1, '#e0c890'); } else { gr.addColorStop(0, '#6a2a1a'); gr.addColorStop(1, '#2a0e08'); }
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.restore();
+      g.lineWidth = 3; g.strokeStyle = wh ? '#a8702a' : '#e8b84a'; g.beginPath(); g.arc(x, y, R * .86, 0, 7); g.stroke();
+      if (p === 6) { g.fillStyle = wh ? '#c0902a' : '#ffd86a'; g.beginPath(); g.moveTo(x - R * .45, y - R * .62); g.lineTo(x - R * .3, y - R * .9); g.lineTo(x, y - R * .7); g.lineTo(x + R * .3, y - R * .9); g.lineTo(x + R * .45, y - R * .62); g.fill(); }
+      g.font = '900 ' + (cs * .42 | 0) + 'px "Hiragino Mincho ProN","Yu Mincho",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = wh ? '#7a1a10' : '#ffd86a'; g.fillText(KJ[p], x, y + 2);
+    }
+    GE.chaturanga = {
+      name: 'チャトランガ', side: ['白', '黒'], size: [900, 900], snd: 'chess', init, moves, apply, result, evaluate, order, evalq,
+      key: m => m.f + '-' + m.t + '-' + (m.p || 0), net: m => ({ f: m.f, t: m.t, p: m.p || 0 }),
+      ai(s, lv) { return lv < 0 ? (Math.random() < .5 ? shuffle(this.moves(s).slice())[0] : searchBest(this, s, 1, 800, 4000)) : lv === 0 ? searchBest(this, s, 2, 120, 12000) : lv === 1 ? searchBest(this, s, 2, 30, 30000) : searchBest(this, s, 3, 10, 60000); },
+      check: inCheck,
+      desc: m => { const fl = 'abcdefgh'; return fl[fileOf(m.f)] + (rankOf(m.f) + 1) + '→' + fl[fileOf(m.t)] + (rankOf(m.t) + 1); },
+      draw(g, s, ui) {
+        const W = 900, pad = 54, cs = (W - pad * 2) / 8; woodFill(g, 0, 0, W, W, '#6a2a14', 11);
+        g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(pad - 8, pad - 8, cs * 8 + 16, cs * 8 + 16);
+        const xy = q => { let f = fileOf(q), r = rankOf(q); if (ui.flip) { f = 7 - f; r = 7 - r; } return [pad + f * cs, pad + (7 - r) * cs]; };
+        for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) { const [x, y] = xy(sq(f, r)); g.fillStyle = (f + r) % 2 ? '#f4dca8' : '#d89a4a'; g.fillRect(x, y, cs, cs); }
+        /* 布の盤の飾り：四すみと中央の「×」印（アシュタパダの名残） */
+        g.strokeStyle = 'rgba(120,30,10,.55)'; g.lineWidth = 4; [[0, 0], [7, 0], [0, 7], [7, 7], [3, 3], [4, 4], [3, 4], [4, 3]].forEach(([f, r]) => { const [x, y] = xy(sq(f, r)); g.beginPath(); g.moveTo(x + 8, y + 8); g.lineTo(x + cs - 8, y + cs - 8); g.moveTo(x + cs - 8, y + 8); g.lineTo(x + 8, y + cs - 8); g.stroke(); });
+        g.font = '600 22px serif'; g.fillStyle = '#f4e4c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 8; i++) { const f = ui.flip ? 7 - i : i, r = ui.flip ? i : 7 - i; g.fillText('abcdefgh'[f], pad + i * cs + cs / 2, W - pad / 2); g.fillText(String(r + 1), pad / 2, pad + i * cs + cs / 2); }
+        if (s.last) [s.last.f, s.last.t].forEach(q => { const [x, y] = xy(q); g.fillStyle = 'rgba(255,220,60,.38)'; g.fillRect(x, y, cs, cs); });
+        if (ui.sel) { const [x, y] = xy(ui.sel); g.fillStyle = 'rgba(80,200,255,.45)'; g.fillRect(x, y, cs, cs); }
+        if (inCheck(s)) { const [x, y] = xy(kingSq(s.b, s.turn)); const gr = g.createRadialGradient(x + cs / 2, y + cs / 2, 4, x + cs / 2, y + cs / 2, cs * .7); gr.addColorStop(0, 'rgba(255,40,30,.85)'); gr.addColorStop(1, 'rgba(255,40,30,0)'); g.fillStyle = gr; g.fillRect(x, y, cs, cs); }
+        for (let q = 21; q < 99; q++) { const v = s.b[q]; if (!v || v === 7) continue; const [x, y] = xy(q), an = ui.anim && ui.anim.t === q ? ui.anim : null; let px = x + cs / 2, py = y + cs / 2; if (an) { const [fx, fy] = xy(an.f); px = fx + cs / 2 + (px - fx - cs / 2) * an.u; py = fy + cs / 2 + (py - fy - cs / 2) * an.u; } piece(g, Math.abs(v), px, py, cs, v > 0); }
+        (ui.hints || []).forEach(m => { const [x, y] = xy(m.t); g.fillStyle = m.c ? 'rgba(255,80,60,.55)' : 'rgba(40,160,255,.55)'; g.beginPath(); g.arc(x + cs / 2, y + cs / 2, m.c ? cs * .44 : cs * .16, 0, 7); m.c ? (g.lineWidth = 6, g.strokeStyle = g.fillStyle, g.stroke()) : g.fill(); });
+      },
+      click(s, ui, px, py) {
+        const W = 900, pad = 54, cs = (W - pad * 2) / 8; let f = Math.floor((px - pad) / cs), r = 7 - Math.floor((py - pad) / cs); if (f < 0 || f > 7 || r < 0 || r > 7) return { sel: null }; if (ui.flip) { f = 7 - f; r = 7 - r; } const q = sq(f, r);
+        if (ui.sel) { const ms = ui.legal.filter(m => m.f === ui.sel && m.t === q); if (ms.length) return { move: ms[0] }; }
+        if (own(s.b[q], s.turn)) return { sel: q }; return { sel: null };
+      },
+      stat(s, me) { return { lostQ: s.lostQ[me], ply: s.ply }; },
+      stars: ['勝利する', '臣（大臣）を取られずに勝つ', '90手以内で勝つ'], starOf: (info) => [true, !info.lostQ, info.ply <= 90]
+    };
+    window.__GEchat = GE.chaturanga;
+  })();
+  STARC.chaturanga = GE.chaturanga.stars;
+  GNAME.chaturanga = 'チャトランガ';
+  try { RULES.chaturanga = '1500年ほど前のインドで生まれた、チェスと将棋のご先祖。8×8の盤で、相手の<b>王</b>を詰ませるか、<b>王だけ</b>にしたほうの勝ち。<br>王：まわり1マス　臣：ななめ1マス　象：ななめ2マス先へ<b>とびこえて</b>　馬：チェスのナイトと同じ　車：たて・よこ何マスでも　兵：前に1マス（取るときはななめ前）。いちばん奥で臣になります。'; } catch (e) {}
+
+  /* ---------- 登場人物 ---------- */
+  Object.assign(CH, {
+    ravi: { n: 'ラヴィ', full: 'ラヴィ・シャルマ', img: 'ravi', col: '#ffa83a', age: '10歳・チャイ屋の息子', prof: 'チャンドニー・チョークの路地にあるチャイ屋の一人息子。お店のすみで、おばあちゃんに教わった種まきゲーム「パッラングジ」をお客さんと遊ぶのが毎日の楽しみ。' },
+    priya: { n: 'プリヤ', full: 'プリヤ・メータ', img: 'priya', col: '#e85aa8', age: '17歳・チェス部の高校生', prof: 'デリーの高校のチェス部の部長。全国大会で準優勝した実力者。将来の夢は、インドで生まれたゲームの歴史を研究する学者になること。' },
+    vikram: { n: 'ヴィクラム師', full: 'ヴィクラム・シン', img: 'vikram', col: '#d8a84a', age: '81歳・チャトランガの語り部', prof: '旧市街の古い屋敷（ハヴェリー）に住む、チャトランガの最後の名人。宗一郎の旅のいちばん最初の相手で、五十年前に「はじまりの駒」の話を教えた人物。' }
+  });
+  Object.assign(PORT, {
+    ravi: { sex: 'm', kid: 1, skin: '#b8865a', hair: '#1a1210', style: 'curly', eyes: '#2a1a10', mouth: 'grin', top: { type: 'shirt', c1: '#f2a83a' }, bg: ['#ffe8c8', '#fff8ee'] },
+    priya: { sex: 'f', skin: '#c8966a', hair: '#1a1210', style: 'long', eyes: '#2a1a10', mouth: 'smile', top: { type: 'jacket', c1: '#e85aa8', c2: '#f4f0e6' }, acc: ['earring'], bg: ['#ffe0f0', '#fff8fa'] },
+    vikram: { sex: 'm', old: 2, grey: 1, skin: '#b8865a', hair: '#e8e4dc', style: 'short', eyes: '#2a1a10', top: { type: 'coat', c1: '#f4ecd8' }, acc: ['beard', 'glasses'], glassC: '#c8a050', bg: ['#f4e4c0', '#fffaf0'], motif: 'pattern' }
+  });
+  Object.assign(RIV, {
+    ravi: { ch: 'ravi', game: 'oware', level: -1, prize: 2000, bgm: 'in_battle', stamp: 'chai', free: 'ナマステ！　チャイを飲みながら、もう一回やろうよ！', win: 'すごいや！　おばあちゃんより強いかも！', lose: '種は、まとめて動かすのがコツだよ！' },
+    priya: { ch: 'priya', game: 'chess', level: 0, prize: 3200, bgm: 'in_battle', stamp: 'lawn', free: 'また来たのね。今日は新しい定跡を試したいの。一局どう？', win: 'くやしい……でも、いい勝負だった！', lose: '中央をおさえるのが先よ。チェスの国の子に負けないで' },
+    vikram: { ch: 'vikram', game: 'chaturanga', level: 1, prize: 5000, bgm: 'in_battle', stamp: 'haveli', free: '……おお、来たか。象と臣の使い方、思い出したかね', win: 'ほっほっほ。宗一郎よりも、まっすぐな手を指すわい', lose: '象は二歩先しか見ておらん。だが、その二歩が勝負を決めるのじゃ' }
+  });
+  Object.assign(STAMPS, { chai: ['デリー', 'ラヴィのチャイ屋'], lawn: ['デリー', '赤い城の芝生'], haveli: ['デリー', 'ヴィクラム師のハヴェリー'] });
+
+  /* ---------- 章・場所 ---------- */
+  CHAP.push({ n: 6, cc: 'in', name: 'デリー', en: 'DELHI', air: 'del', city: 'delhi', bg: 'bgDelhi', cityBg: 'bgDelhi', bgm: { air: 'in_air', city: 'in_city' }, cur: '₹', fare: [120, 20], car: 'car', flight: '約9時間・5,900km', amb: 'tokyo' });
+  Object.assign(PLACE, { del: { ch: 6, air: 1 }, delhi: { ch: 6 } });
+  Object.assign(IMGNAME, { bgDEL: 'インディラ・ガンディー国際空港', bgDelhi: 'デリー・チャンドニー・チョーク', bgChai: 'チャイ屋の中庭', bgLawn: '赤い城の芝生', bgHaveli: 'ハヴェリーの中庭', bgDelhiNight: 'ヤムナー川の夜' });
+  Object.keys(IMGNAME).forEach(k => { if (k.startsWith('bg') && !(k in IMG)) IMG[k] = ''; });
+  Object.assign(AIRBG, { del: 'bgDEL' });
+  Object.assign(CITY_OF, { in: 'delhi' });
+  Object.assign(INFO, { in: ['ナマステ！　デリーの旧市街へは、タクシーが便利です。乗り場は東側の出口の外ですよ。', '旧市街のチャンドニー・チョークは、17世紀からつづく市場の通り。スパイスやお菓子、布のお店がぎっしりです。'] });
+  Object.assign(TALK2, { 6: ['チャイ、あまくてスパイシーで、ほっとしますね', 'チャトランガの象は、ななめに2マスとびこえるんです！', 'インドは、チェスのふるさとなんですよ', 'おじいちゃん、ここから旅を始めたんですね……'] });
+  Object.assign(NPCSET, { delhi: ['gen', 'jpM1', 'jpF', 'frM1', 'jpM2'], del: ['gen', 'frW', 'jpM2'] });
+
+  AIR.in = { name: 'インディラ・ガンディー国際空港', sky: ['#4a7ac0', '#f0c890', '#ffe4b8'], floor: '#d8ccb8', wall: '#e8dcc4', welcome: ['स्वागत है  Welcome to India', 'ようこそインドへ'], wc: '#c86a1a', tails: [0xd8302a, 0xf08a1a, 0x1a4a8a], sign: { bg: '#1a1a1a', fg: '#ffd84a' }, labels: ['Taxi →', 'タクシー乗り場', 'Baggage', '手荷物受取所', 'Arrivals', '到着口'], cc: 'in',
+    shops: [['Chai', 'チャイの店', '#8a3a1a', 0xe0882a], ['Spices', 'スパイス', '#a8401a', 0xf2b82a], ['Sweets', 'インドのお菓子', '#c84a7a', 0xf4c0d8], ['Books', '本屋', '#1a3a6a', 0x4a7ab8], ['Textiles', '布とサリー', '#6a1a6a', 0xe86ab8]],
+    deco(B) { /* 第3ターミナルの名物：壁の大きな金色の手（ムドラー＝手の形のしぐさ） */
+      const hand = tex(256, 256, (g, w, h) => { g.fillStyle = '#e8dcc4'; g.fillRect(0, 0, w, h); const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#f8d870'); gr.addColorStop(1, '#b8802a'); g.fillStyle = gr;
+        g.beginPath(); g.ellipse(128, 168, 52, 62, 0, 0, 7); g.fill(); [[-38, 70, -.25], [-14, 46, -.08], [12, 42, .06], [36, 58, .2]].forEach(([dx, top, a]) => { g.save(); g.translate(128 + dx, 140); g.rotate(a); g.beginPath(); g.roundRect(-11, top - 140, 22, 150 - top, 11); g.fill(); g.restore(); });
+        g.save(); g.translate(78, 170); g.rotate(-.9); g.beginPath(); g.roundRect(-12, -46, 24, 60, 12); g.fill(); g.restore(); g.strokeStyle = 'rgba(120,70,10,.5)'; g.lineWidth = 3; g.beginPath(); g.arc(128, 180, 18, 0, 7); g.stroke(); });
+      for (let i = 0; i < 6; i++) { const p = mesh(new T.PlaneGeometry(3.4, 3.4), new T.MeshStandardMaterial({ map: hand, roughness: .5, metalness: .2 }), -25 + i * 10, 7.5, 14.95); p.rotation.y = Math.PI; }
+      const cu = Mc(0xb8743a, { r: .5, m: .5 }); for (let i = 0; i < 16; i++) B.add(new T.BoxGeometry(.5, .18, 30), cu, -30 + i * 4, 11.7, 0);
+      [-24, -12, 0, 12, 24].forEach(x => [-7, 7].forEach(z => B.add(new T.CylinderGeometry(.6, .6, 12, 16), Mc(0xf4ecdc, { r: .6 }), x, 6, z))); } };
+  TAXI.in = { c: 0x1a1a1a, c2: 0xf2c230, sign: 'TAXI', signBg: '#f2c230', signFg: '#1a1a1a' };
+
+  /* ---------- デリー旧市街（チャンドニー・チョーク〜赤い城） ---------- */
+  const DL = {};
+  function dlTex() {
+    if (DL.road) return;
+    DL.road = tex(512, 512, (g, w, h) => { g.fillStyle = '#7a6e62'; g.fillRect(0, 0, w, h); const r = RND(3); for (let i = 0; i < 2200; i++) { g.fillStyle = 'rgba(' + (60 + r() * 60 | 0) + ',' + (50 + r() * 50 | 0) + ',40,' + r() * .25 + ')'; g.fillRect(r() * w, r() * h, 2 + r() * 6, 2 + r() * 4); } g.strokeStyle = 'rgba(255,255,255,.25)'; g.setLineDash([30, 30]); g.lineWidth = 4; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); }, 2, 12);
+    DL.walk = paving('#b89a78', 48, 9, 30); DL.lawn = tex(256, 256, (g, w, h) => { g.fillStyle = '#5a8a3a'; g.fillRect(0, 0, w, h); const r = RND(5); for (let i = 0; i < 900; i++) { g.fillStyle = 'rgba(' + (60 + r() * 60 | 0) + ',' + (110 + r() * 60 | 0) + ',40,.5)'; g.fillRect(r() * w, r() * h, 2, 3); } }, 20, 10);
+    DL.red = paving('#b0442a', 40, 21, 4);
+  }
+  const DCOL = ['#e8b84a', '#e88a6a', '#4ab0b0', '#f2e0c0', '#c86aa8', '#e8d08a', '#6a9ad8', '#f0a858'];
+  const DSHOP = [['SPICES', 'スパイス', '#a8401a'], ['SWEETS', 'お菓子', '#c84a7a'], ['SAREE', 'サリー', '#6a1a6a'], ['SILVER', '銀細工', '#4a5a7a'], ['BOOKS', '古本', '#2a4a2a'], ['PAAN', 'パーン', '#2a6a3a'], ['LASSI', 'ラッシー', '#2a6ab8'], ['BANGLES', '腕輪', '#c8302a'], ['KITES', '凧', '#d88a1a'], ['TEA', '紅茶', '#5a2a14']];
+  /* ハヴェリー風の建物：色のついた壁、張り出したバルコニー（ジャローカ）、一階は店 */
+  function dlBldg(B, x, zc, face, w, i) {
+    const r = RND(i * 37 + 11), h = 9 + r() * 7, col = new T.Color(DCOL[i % DCOL.length]), g = new T.Group(); g.position.set(x, 0, zc); g.rotation.y = face > 0 ? Math.PI / 2 : -Math.PI / 2; sc.add(g); const b = new Bake(), D = 8;
+    b.add(new T.BoxGeometry(w, h, D), Mc(col, { r: .95 }), 0, h / 2, -D / 2);
+    b.add(new T.BoxGeometry(w + .3, .5, D + .3), Mc(col.clone().multiplyScalar(.8), { r: .9 }), 0, h + .25, -D / 2);
+    for (let k = -2; k <= 2; k++) if (Math.abs(k) * 1.6 < w / 2 - .6) b.add(new T.BoxGeometry(.5, .6, .5), Mc(col.clone().multiplyScalar(.85)), k * 1.6, h + .8, -.3);
+    /* 一階：アーチの店先と日よけ */
+    const sh = DSHOP[(i * 3 + 1) % DSHOP.length];
+    b.add(new T.BoxGeometry(w - .6, 3, .2), Mc(0x2a1a10, { e: 0xffb060, ei: .18 }), 0, 1.6, .02);
+    for (let k = 0; k < 6; k++) b.add(new T.BoxGeometry(.7, .5 + r() * .3, .6), Mc(new T.Color(['#e0a020', '#c0401a', '#f4e8c0', '#8a3a1a', '#d8c020', '#3a7a3a'][(k + i) % 6]), { r: .9 }), -w / 2 + 1 + k * (w - 2) / 6, .3, .6);
+    b.add(new T.BoxGeometry(w - .4, .1, 1.6), Mc(new T.Color(['#c0302a', '#2a6ab8', '#e88a1a', '#2a8a4a'][i % 4]), { r: .8 }), 0, 3.2, .8, 0, -.25, 0);
+    /* 上の階の窓とジャローカ（張り出し窓） */
+    for (let y = 4.6; y < h - 1.5; y += 2.8) for (let k = -1; k <= 1; k++) { const xx = k * Math.min(2.4, w / 3.2); if (Math.abs(xx) > w / 2 - .8) continue;
+      if ((k + Math.round(y)) % 2 === 0 && w > 5) { b.add(new T.BoxGeometry(1.5, 1.6, .7), Mc(0xf4ecdc, { r: .7 }), xx, y + .8, .35); b.add(new T.BoxGeometry(1.1, 1.1, .1), Mc(0x3a2a1a), xx, y + .8, .72); b.add(new T.ConeGeometry(.95, .5, 4), Mc(0xe8dcc8), xx, y + 1.85, .35, Math.PI / 4); b.add(new T.BoxGeometry(1.7, .15, .9), Mc(0xd8c8a8), xx, y - .05, .4); }
+      else { b.add(new T.BoxGeometry(.9, 1.3, .1), Mc(0x2a3a4a, { r: .3 }), xx, y + .8, .02); b.add(new T.BoxGeometry(1.1, .1, .3), Mc(0xf4ecdc), xx, y + 1.5, .1); } }
+    b.done(g, true, false);
+    const s = mesh(new T.PlaneGeometry(Math.min(w - .8, 4.2), .8), emi(hSign(sh[0], sh[1], sh[2]), .45), 0, 3.6, .12, g);
+    return g;
+  }
+  /* 赤い城（ラール・キラー）のラーホール門 */
+  function redFort(B, z) {
+    const red = Mc(0xffffff, { map: DL.red, r: .9 }), rd2 = Mc(0xa83a22, { r: .85 }), wh = Mc(0xf4ecdc, { r: .6 });
+    B.add(new T.BoxGeometry(80, 13, 6), red, 0, 6.5, z - 3); for (let x = -39; x <= 39; x += 1.6) B.add(new T.BoxGeometry(.9, 1, 6.2), rd2, x, 13.5, z - 3);
+    B.add(new T.BoxGeometry(14, 19, 8), red, 0, 9.5, z - 1); B.add(new T.BoxGeometry(5.6, 9, .3), Mc(0x2a140c), 0, 4.5, z + 3.05); B.add(new T.CylinderGeometry(2.8, 2.8, .3, 24, 1, false, 0, Math.PI), Mc(0x2a140c), 0, 9, z + 3.05, 0, Math.PI / 2, 0, 1, 1, 1);
+    for (let k = -1; k <= 1; k += 2) { B.add(new T.CylinderGeometry(1.8, 2.2, 22, 8), red, k * 7.6, 11, z + 1); chhatri(B, k * 7.6, 22, z + 1, 1.6); }
+    for (let k = -2; k <= 2; k++) chhatri(B, k * 2.6, 19, z + 1, .9);
+    B.add(new T.BoxGeometry(14.4, .6, 8.4), wh, 0, 19, z - 1); for (let x = -20; x <= 20; x += 40) chhatri(B, x, 13, z - 3, 1.3);
+    B.add(new T.CylinderGeometry(.06, .06, 6, 6), MAT.steel, 0, 25, z + 1); const fl = tex(96, 64, (g, w, h) => { g.fillStyle = '#ff9933'; g.fillRect(0, 0, w, h / 3); g.fillStyle = '#fff'; g.fillRect(0, h / 3, w, h / 3); g.fillStyle = '#138808'; g.fillRect(0, h * 2 / 3, w, h / 3); g.strokeStyle = '#000080'; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, h / 2, 8, 0, 7); g.stroke(); });
+    const fm = mesh(new T.PlaneGeometry(2.4, 1.6), new T.MeshStandardMaterial({ map: fl, side: T.DoubleSide, roughness: .8 }), 1.25, 27, z + 1); anims.push((dt, t) => { fm.rotation.y = Math.sin(t * 2) * .25; });
+  }
+  function chhatri(B, x, y, z, s) { const wh = Mc(0xf4ecdc, { r: .6 }); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, c]) => B.add(new T.CylinderGeometry(.12 * s, .12 * s, 1.6 * s, 8), wh, x + a * .8 * s, y + .8 * s, z + c * .8 * s)); B.add(new T.BoxGeometry(2.1 * s, .2 * s, 2.1 * s), wh, x, y + 1.7 * s, z); B.add(new T.SphereGeometry(.95 * s, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), wh, x, y + 1.8 * s, z); B.add(new T.ConeGeometry(.12 * s, .7 * s, 8), Mc(0xd8b04a, { m: .5, r: .3 }), x, y + 3 * s, z); }
+  /* 牛（旧市街ではゆっくり歩いている） */
+  function cow(x, z, ry) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; sc.add(g); const b = new Bake(), c = Mc(0xf0ece4, { r: .9 }), dk = Mc(0x3a3430);
+    b.add(new T.BoxGeometry(.8, .8, 1.9), c, 0, 1.1, 0); b.add(new T.BoxGeometry(.5, .5, .7), c, 0, 1.45, 1.15); b.add(new T.BoxGeometry(.5, .45, .3), Mc(0xf0c8b8), 0, 1.3, 1.55); b.add(new T.BoxGeometry(.6, .35, .5), c, 0, 1.65, .55);
+    [[-.25, -.7], [.25, -.7], [-.25, .7], [.25, .7]].forEach(([a, c2]) => b.add(new T.BoxGeometry(.18, .75, .18), c, a, .38, c2)); [-1, 1].forEach(k => b.add(new T.ConeGeometry(.06, .35, 6), dk, k * .2, 1.85, 1.05, 0, 0, -k * .5)); b.add(new T.BoxGeometry(.06, .7, .06), c, 0, 1, -1); b.done(g, true, false); solid(x - .8, z - .8, x + .8, z + .8); return g; }
+  /* サイクルリキシャ */
+  function cycleRickshaw(B, x, z, ry, col) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; sc.add(g); const b = new Bake(), m = Mc(col, { r: .6 }), tire = Mc(0x1a1a1a);
+    [[-.55, -.4], [.55, -.4]].forEach(([a, c]) => b.add(new T.TorusGeometry(.32, .05, 6, 16), tire, a, .35, c, Math.PI / 2)); b.add(new T.TorusGeometry(.32, .05, 6, 16), tire, 0, .35, 1.2, Math.PI / 2);
+    b.add(new T.BoxGeometry(1.2, .5, .7), m, 0, .8, -.4); b.add(new T.BoxGeometry(1.2, .1, .6), Mc(0x2a2a2a), 0, 1.1, -.3); b.add(new T.CylinderGeometry(.75, .75, 1.3, 12, 1, true, 0, Math.PI), Mc(0x2a6a3a, { r: .8 }), 0, 1.7, -.4, 0, 0, Math.PI / 2);
+    b.add(new T.BoxGeometry(.06, .06, 1.6), Mc(0x4a4a4a), 0, .7, .4); b.add(new T.BoxGeometry(.25, .06, .3), Mc(0x1a1a1a), 0, 1.15, .95); b.add(new T.BoxGeometry(.6, .05, .05), Mc(0x4a4a4a), 0, 1.25, 1.25); b.done(g, true, false); solid(x - .8, z - .9, x + .8, z + .9); }
+
+  function buildDelhi() {
+    dlTex();
+    streetBase({ sky: ['#5a8ac8', '#e8c898', '#f8e0b8'], fog: '#e8d4b4', groundT: DL.walk, hi: .8, sun: 0xffe0b0 });
+    sc.fog.near = 55; sc.fog.far = 230; const B = new Bake();
+    /* 大通り（チャンドニー・チョーク）と歩道 */
+    mesh(new T.PlaneGeometry(11, 112), Mc(0xffffff, { map: DL.road, r: .9 }), 0, .005, 8, null, false, true).rotation.x = -Math.PI / 2;
+    [-1, 1].forEach(s => B.add(new T.BoxGeometry(.3, .16, 104), Mc(0xc8b8a0, { r: .8 }), s * 5.7, .08, 10));
+    /* 両側の建物（東に細い路地、西にチャイ屋の中庭） */
+    [-1, 1].forEach(side => { let i = side > 0 ? 1 : 0; const gaps = side > 0 ? [[5, 15]] : [[23, 37]];
+      for (let z = 62; z > -40;) { let w = 5 + RND(Math.abs(z * 11) + (side > 0 ? 3 : 7))() * 4; const gp = gaps.find(q => z - w < q[1] && z > q[0]); if (gp) { if (z > gp[1] + 2.5) w = z - gp[1]; else { z = gp[0]; continue; } }
+        dlBldg(B, side * 9.2, z - w / 2, -side, w - .15, i); i += 2; z -= w; } });
+    /* 電線のかたまり（旧市街の名物） */
+    for (let z = 56; z > -36; z -= 10) [-1, 1].forEach(s => { B.add(new T.CylinderGeometry(.1, .13, 7.5, 8), Mc(0x6a6a66, { r: .8 }), s * 6.6, 3.75, z); solid(s * 6.6 - .2, z - .2, s * 6.6 + .2, z + .2); });
+    for (let z = 56; z > -26; z -= 10) for (let k = 0; k < 6; k++) { const a = new T.Vector3(-6.6, 7 - k * .18, z + (k % 3) * .2), c = new T.Vector3(6.6, 6.9 - (k % 4) * .2, z - 10 + (k % 2) * .3); for (let s = 0; s < 8; s++) { const u0 = s / 8, u1 = (s + 1) / 8, sag = u => Math.sin(u * Math.PI) * (.6 + k * .12); B.add(rod(a.clone().lerp(c, u0).setY(a.y - sag(u0)), a.clone().lerp(c, u1).setY(a.y - sag(u1)), .015, 3), MAT.black); } }
+    /* マリーゴールドの花飾り */
+    for (let z = 50; z > -30; z -= 16) { const y = 4.6; for (let k = 0; k < 24; k++) { const u = k / 23, x = -5 + u * 10; B.add(new T.SphereGeometry(.12, 6, 5), Mc(k % 2 ? 0xf28a1a : 0xf2c41a, { r: .8 }), x, y - Math.sin(u * Math.PI) * .9, z); } }
+    /* 赤い城と芝生 */
+    mesh(new T.PlaneGeometry(76, 22), Mc(0xffffff, { map: DL.lawn, r: 1 }), 0, .01, -55, null, false, true).rotation.x = -Math.PI / 2;
+    redFort(B, -68);
+    /* 芝生のチェス台（プリヤ） */
+    for (let k = 0; k < 4; k++) { const x = -22 + k * 6, z = -54; B.add(new T.CylinderGeometry(.6, .6, .08, 16), Mc(0xe8dcc8, { r: .5 }), x, .78, z); B.add(new T.CylinderGeometry(.12, .2, .74, 8), Mc(0xb8a890), x, .37, z); [-1, 1].forEach(q => B.add(new T.CylinderGeometry(.28, .28, .45, 10), Mc(0xd8ccb4), x + q * 1, .22, z)); const bt = mesh(new T.PlaneGeometry(.7, .7), new T.MeshStandardMaterial({ map: tex(64, 64, (g) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 2 ? '#f0dcb4' : '#6a3a1a'; g.fillRect(i * 8, j * 8, 8, 8); } }), roughness: .6 }), x, .83, z); bt.rotation.x = -Math.PI / 2; solid(x - 1.4, z - .7, x + 1.4, z + .7); }
+    for (let k = 0; k < 8; k++) treeR(B, -34 + k * 9.5 + (k > 3 ? 4 : 0), -47.5, 1.1, [0x2e5a24, 0x3a6a2a, 0x4a7a34], 0x5a4632);
+    /* 西：チャイ屋の中庭（ラヴィ） */
+    mesh(new T.PlaneGeometry(16, 14), Mc(0xffffff, { map: paving('#c8a878', 36, 17, 6), r: 1 }), -17, .012, 30, null, false, true).rotation.x = -Math.PI / 2;
+    (function chai() { const x = -21, z = 30, g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = Math.PI / 2; sc.add(g); const b = new Bake();
+      b.add(new T.BoxGeometry(5, 3.2, 2.4), Mc(0x2a8ab0, { r: .8 }), 0, 1.6, -1.2); b.add(new T.BoxGeometry(5.4, .15, 2.4), Mc(0xc0302a), 0, 3.3, -.2, 0, .15); b.add(new T.BoxGeometry(4.6, .9, .8), Mc(0x8a5a2a, { r: .7 }), 0, .45, .3);
+      b.add(new T.CylinderGeometry(.35, .3, .45, 14), Mc(0xb8b8b0, { m: .7, r: .3 }), -1.2, 1.15, .3); b.add(new T.CylinderGeometry(.4, .4, .1, 12), Mc(0x2a2a2a), -1.2, .92, .3);
+      for (let k = 0; k < 12; k++) b.add(new T.CylinderGeometry(.06, .045, .12, 8), Mc(0xb86a3a, { r: .9 }), .2 + (k % 6) * .22, .96, .1 + ((k / 6) | 0) * .25);
+      b.done(g, true, false); const s = mesh(new T.PlaneGeometry(3.6, .8), emi(hSign('CHAI', 'ラヴィのチャイ屋', '#c0302a', '#ffe8a0'), .5), 0, 2.6, .02, g); solid(x - 1.4, z - 2.7, x + .6, z + 2.7); glowS(x + .8, 2, z, 2.5, 0xffb060, .3); })();
+    for (let k = 0; k < 4; k++) { const x = -15 + (k % 2) * 4, z = 26 + ((k / 2) | 0) * 7; B.add(new T.BoxGeometry(1.6, .5, .9), Mc(0x8a5a2a, { r: .8 }), x, .42, z); [[-1.3, 0], [1.3, 0]].forEach(([a]) => B.add(new T.BoxGeometry(.6, .4, 1.6), Mc(0x6a4024), x + a, .2, z)); solid(x - 1.8, z - .8, x + 1.8, z + .8); }
+    for (let k = 0; k < 20; k++) glowS(-24 + (k % 10) * 1.6, 3.6, 24 + ((k / 10) | 0) * 12, .8, 0xffd8a0, .6);
+    /* 中庭をかこむ壁（奥と左右） */
+    dlBldg(B, -27.4, 30, 1, 14.6, 5);
+    [[22.6, 0], [37.4, Math.PI]].forEach(([z, ry], k) => { const g = new T.Group(); g.position.set(-21.6, 0, z); g.rotation.y = ry; sc.add(g); const b = new Bake(), col = new T.Color(DCOL[(k + 3) % DCOL.length]); b.add(new T.BoxGeometry(8.8, 8, 1.2), Mc(col, { r: .95 }), 0, 4, -.6);
+      for (let q = -1; q <= 1; q++) { b.add(new T.BoxGeometry(1.1, 1.4, .1), Mc(0x2a3a4a, { r: .3 }), q * 2.8, 5.4, .02); b.add(new T.BoxGeometry(1.3, .1, .3), Mc(0xf4ecdc), q * 2.8, 6.2, .1); } b.add(new T.BoxGeometry(1.4, 2.4, .1), Mc(0x5a3a1a), 2.6, 1.2, .02); b.done(g, true, false); });
+    /* 東：細い路地（キナーリー・バザール）とハヴェリー（ヴィクラム師） */
+    mesh(new T.PlaneGeometry(22, 8), Mc(0xffffff, { map: paving('#a89070', 32, 23, 8), r: 1 }), 18, .012, 10, null, false, true).rotation.x = -Math.PI / 2;
+    [[9.5, 'ribbons'], [13, 'cloth'], [16.5, 'brass'], [20, 'lamps']].forEach(([x, t], k) => [-1, 1].forEach(sd => { const g = new T.Group(); g.position.set(x + (sd > 0 ? 1.6 : 0), 0, 10 + sd * 4.2); g.rotation.y = sd > 0 ? Math.PI : 0; sc.add(g); const b = new Bake(), col = new T.Color(DCOL[(k * 2 + (sd > 0 ? 1 : 0)) % DCOL.length]);
+      b.add(new T.BoxGeometry(3.4, 7 + k % 2, 3), Mc(col, { r: .95 }), 0, (7 + k % 2) / 2, -1.5); b.add(new T.BoxGeometry(3, 2.4, .1), Mc(0x2a1a10, { e: 0xffb060, ei: .25 }), 0, 1.3, .02);
+      for (let q = 0; q < 8; q++) b.add(new T.BoxGeometry(.06, .9, .06), Mc(new T.Color(['#f2c41a', '#e83a6a', '#2ab0d8', '#f28a1a', '#c8a050'][(q + k) % 5]), { r: .5, m: t === 'brass' ? .6 : 0 }), -1.2 + q * .34, 2.2, .3);
+      b.done(g, true, false); }));
+    solid(8, 5.6, 25.5, 6.2); solid(8, 13.8, 25.5, 14.4);
+    (function haveli() { const x = 34, z = 10; mesh(new T.PlaneGeometry(16, 18), Mc(0xffffff, { map: paving('#d8c8a8', 40, 29, 6), r: 1 }), x, .013, z, null, false, true).rotation.x = -Math.PI / 2;
+      const b = new Bake(), wl = Mc(0xe8c890, { r: .95 }), arch = Mc(0x8a3a1a, { r: .8 }); b.add(new T.BoxGeometry(2, 10, 18), wl, x + 8.5, 5, z); [-1, 1].forEach(s => b.add(new T.BoxGeometry(16, 10, 1.5), wl, x, 5, z + s * 9.6));
+      for (let k = -3; k <= 3; k++) { b.add(new T.CylinderGeometry(.22, .26, 3.4, 10), Mc(0xf4ecdc), x + 7.2, 1.7, z + k * 2.4); if (k < 3) b.add(new T.TorusGeometry(1.2, .12, 6, 16, Math.PI), arch, x + 7.2, 3.4, z + k * 2.4 + 1.2, Math.PI / 2); }
+      [-1, 1].forEach(s => { for (let k = -2; k <= 2; k++) b.add(new T.BoxGeometry(1.6, 1.9, .2), Mc(0x2a6a6a, { r: .4 }), x + k * 3, 5.6, z + s * 8.8); });
+      b.add(new T.CylinderGeometry(1.4, 1.6, .5, 20), Mc(0xf4ecdc, { r: .5 }), x, .25, z); b.add(new T.CylinderGeometry(1.1, 1.1, .06, 20), Mc(0x3a7ab8, { r: .1 }), x, .5, z);
+      /* 布の盤（チャトランガ） */
+      b.add(new T.BoxGeometry(2.6, .4, 2.6), Mc(0x6a3a1a), x + 4.5, .2, z); b.add(new T.BoxGeometry(1.2, .25, 2.4), Mc(0xc0302a), x + 6, .12, z); b.add(new T.BoxGeometry(1.2, .25, 2.4), Mc(0x2a5ab0), x + 3, .12, z);
+      b.done(sc, true, true); const bd = mesh(new T.PlaneGeometry(2.2, 2.2), new T.MeshStandardMaterial({ map: tex(128, 128, (g) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 2 ? '#f4dca8' : '#d89a4a'; g.fillRect(i * 16, j * 16, 16, 16); } }), roughness: .8 }), x + 4.5, .41, z); bd.rotation.x = -Math.PI / 2;
+      const s = mesh(new T.PlaneGeometry(3.4, .8), emi(hSign('HAVELI', 'ヴィクラム師の屋敷', '#5a2a10', '#ffd86a'), .45), x - 7.6, 4, z - 4.2); s.rotation.y = Math.PI / 2; solid(x - 1.8, z - 1.8, x + 1.8, z + 1.8); solid(x + 3, z - 1.4, x + 6.6, z + 1.4); })();
+    /* 通りの小物：牛・サイクルリキシャ・スパイスの山・ジャレビ屋 */
+    cow(3.2, 18, .3); cow(-2.5, -20, Math.PI + .4);
+    cycleRickshaw(B, -3.4, 44, Math.PI, 0xf2c41a); cycleRickshaw(B, 3.6, 2, 0, 0x2a8ab0); cycleRickshaw(B, -3.6, -8, Math.PI, 0xc0302a);
+    car(3.2, 52, 0, TAXI.in); car(-3.2, -30, Math.PI, { c: 0x2a8a3a, c2: 0xf2c41a, len: 3.2 });
+    [[7.6, 36], [-7.6, 12], [7.6, -14]].forEach(([x, z], k) => { for (let q = 0; q < 5; q++) B.add(new T.ConeGeometry(.35, .5, 10), Mc(new T.Color(['#e0a020', '#c0401a', '#8a3a1a', '#d8c020', '#3a7a3a'][(q + k) % 5]), { r: .95 }), x, .25, z - 1 + q * .5); solid(x - .5, z - 1.4, x + .5, z + 1.4); });
+    (function jalebi() { const x = 7.4, z = -2, b = new Bake(); b.add(new T.BoxGeometry(1.4, .9, 2.4), Mc(0x8a5a2a), x, .45, z); b.add(new T.CylinderGeometry(.6, .45, .25, 16), Mc(0x3a3a3a, { m: .5 }), x, 1.02, z - .5); for (let k = 0; k < 6; k++) b.add(new T.TorusGeometry(.12, .035, 5, 10), Mc(0xf2a81a, { e: 0xf0a020, ei: .15 }), x - .2 + (k % 3) * .2, .98, z + .4 + ((k / 3) | 0) * .25, 0, Math.PI / 2); b.done(sc, true, true); solid(x - .8, z - 1.3, x + .8, z + 1.3); })();
+    B.done(sc, true, true);
+    /* できごと（話す・調べる） */
+    acts.push({ x: -18.4, z: 30, r: 2.6, t: '☕ ラヴィとパッラングジ', go: () => rival('ravi') });
+    acts.push({ x: -16, z: -52.5, r: 2.8, t: '♟ プリヤとチェス', go: () => rival('priya') });
+    acts.push({ x: 30, z: 10, r: 2.8, t: '🐘 ヴィクラム師とチャトランガ', go: () => rival('vikram') });
+    acts.push({ x: 0, z: -60, r: 4, t: '🏰 赤い城を見上げる', go: () => say('旅のノート', null, '赤い城（ラール・キラー）は、17世紀にムガル帝国の皇帝が建てた赤い砂岩のお城。正面のラーホール門から、まっすぐチャンドニー・チョークの通りが伸びている。') });
+    acts.push({ x: 3.2, z: 18, r: 2, t: '🐄 牛にあいさつ', go: () => say('あかね', _img('sora'), '旧市街の通りを、牛がのんびり歩いてる……！　インドでは牛は大切にされていて、みんなよけて通るんです') });
+    acts.push({ x: 7, z: -2, r: 2, t: '🍩 ジャレビの屋台', go: () => say('ジャレビ屋さん', null, 'あげたてのジャレビだよ！　うずまきの生地をあげて、シロップにひたすんだ。あまーいよ！') });
+    acts.push({ x: 7, z: 36, r: 1.8, t: '🌶 スパイスの山', go: () => say('あかね', _img('sora'), 'ターメリック、チリ、クミン……！　色も香りも、ぜんぶちがうんですね。チャイにはカルダモンを入れるんですって') });
+    acts.push({ x: 3.2, z: 55.5, r: 3, t: '🚕 タクシー乗り場（空港へ）', go: departures });
+    W.npcPaths = [[[-4.4, 58], [-4.4, -40]], [[4.4, -40], [4.4, 58]], [[-7.4, 50], [-7.4, -36]], [[7.4, -36], [7.4, 50]], [[1.5, 40], [1.5, -30]], [[10, 10], [24, 10]], [[-20, -55], [20, -55]], [[-12, 26], [-12, 34]]];
+    W.idle = [[-6.8, 20, 1.6], [6.8, 28, -1.6], [-10, -52, 0], [12, -56, Math.PI], [-14, 33, Math.PI / 2], [28, 6, -Math.PI / 2]]; W.walkers = 5;
+    P.x = 1.5; P.z = 56; P.ry = 0; P.yaw = 0; W.name = 'デリー・チャンドニー・チョーク'; W.surf = 'stone'; W.amb = 'tokyo';
+    setRegions([[-8.6, 8.6, -46, 62], [-26, 26, -64, -44], [-25, -8, 23.5, 36.5], [8, 26, 6.2, 13.8], [25.5, 42.2, 1.4, 18.6]]);
+  }
+
+  /* ---------- 物語 ---------- */
+  EP.push(
+    { id: 'i1', ch: 6, no: '第1話', t: 'はじまりの国へ', sum: '祖父の旅の、いちばん最初の場所。チェスのふるさと、インド・デリーへ。', check: '3D：空港を歩いてタクシー乗り場へ', reward: { yen: 1800, exp: 240 }, s: [
+      { bgm: 'flight' }, { bg: 'plane' }, { show: 'sora', at: 'r' }, ['sora', '「わしの旅の、いちばん最初の場所」……。相棒さん、おじいちゃんの古いノートに、行き先が書いてありました'],
+      ['sora', 'インド！　チェスや将棋のご先祖「チャトランガ」が生まれた国です'], { fly: 'del' },
+      { bgm: 'in_air' }, { bg: 'bgDEL' }, { show: 'sora', at: 'r' }, ['sora', 'ナマステ！　インディラ・ガンディー国際空港です'],
+      ['sora', '見て、壁に大きな金色の手！　インドの踊りや祈りで使う手の形「ムドラー」なんですって'],
+      { walk: 'del', goal: 'taxi', hint: 'チェックポイント：東側の出口の外、タクシー乗り場へ' },
+      { bg: 'bgDEL' }, { show: 'sora', at: 'r' }, ['sora', '黒と黄色のタクシー！　旧市街のチャンドニー・チョークまでお願いします！'], { taxi: 'delhi' },
+      { bgm: 'in_city' }, { bg: 'bgDelhi' }, { show: 'sora', at: 'r' },
+      ['sora', 'わあ……！　お店、人、リキシャ、牛……！　通りじゅうが、にぎやか！'], ['sora', 'チャンドニー・チョークは「月光の広場」っていう意味。17世紀にできた、デリーでいちばん古い市場の通りです'],
+      ['', 'スパイスの香りと、あまいチャイの湯気。路地の奥から、カラカラと種をまくような音が聞こえた。'],
+      ['me', 'おじいちゃんのノートには「チャイ屋の路地で、種をまく子に会え」って'], ['sora', '種をまく子……？　とにかく、チャイ屋さんをさがしましょう！'], { title: ['第六章', 'デ　リ　ー'] }
+    ] },
+    { id: 'i2', ch: 6, no: '第2話', t: 'チャイ屋の少年', sum: '路地のチャイ屋で、少年が小さな穴に種をまいていた。', check: '3D：通りの西、チャイ屋の中庭へ', battle: 'ravi', reward: { yen: 2400, exp: 300 }, s: [
+      { walk: 'delhi', goal: 'ravi', hint: 'チェックポイント：通りの西、チャイ屋の中庭' },
+      { bgm: 'in_city' }, { bg: 'bgChai' }, { show: 'sora', at: 'r' }, ['sora', 'ここがチャイ屋さん……！　あまくて、スパイシーな香り'],
+      { show: 'ravi', at: 'l' }, ['ravi', 'ナマステ！　チャイ、ひとつ10ルピーだよ！　……あれ、その駒のかけら！'], ['ravi', 'それ、おばあちゃんが話してた日本のおじいさんのと同じだ！　「ソーイチロー」でしょ？'],
+      ['me', 'おじいちゃんを知ってるの？'], ['ravi', 'ぼくは会ったことないけど、おばあちゃんがよく言うんだ。「あの人は、うちの店でいちばん最初のゲームをしたんだよ」って'],
+      ['ravi', 'ヴィクラムおじいさんのところへ案内してあげる。でも、その前に——ぼくとパッラングジで勝負！'],
+      ['sora', '穴に種を一つずつまいていくゲームです！　アフリカの「オワレ」と同じ仲間で、インドの南では「パッラングジ」って呼ばれてるんですよ'], { battle: 'ravi' },
+      { bgm: 'in_city' }, { bg: 'bgChai' }, { show: 'ravi', at: 'l' }, ['ravi', 'うわー、負けた！　種の数え方、ばっちりだね！'],
+      ['ravi', 'ヴィクラムおじいさんはね、「チェスの国の子に勝ってからおいで」って、いつも言うんだ'], ['ravi', '赤い城の前の芝生に、プリヤ姉ちゃんがいるよ。高校のチェス部の部長で、すっごく強いんだ！'],
+      { show: 'sora', at: 'r' }, ['sora', 'チェスの国の子……。インドは、チェスの世界チャンピオンも生まれた国なんです！'], { stamp: 'chai' }, { meet: 'ravi' }
+    ] },
+    { id: 'i3', ch: 6, no: '第3話', t: '赤い城の芝生', sum: '赤い砂岩の城の前で、少女がチェス盤を広げていた。', check: '3D：通りの北のはし、赤い城の芝生へ', battle: 'priya', reward: { yen: 3000, exp: 360 }, s: [
+      { walk: 'delhi', goal: 'priya', hint: 'チェックポイント：通りの北のはし、赤い城の前の芝生' },
+      { bgm: 'in_city' }, { bg: 'bgLawn' }, { show: 'sora', at: 'r' }, ['sora', 'これが赤い城……！　門の上に、白い小さな丸屋根がいくつも並んでます'],
+      { show: 'priya', at: 'l' }, ['priya', 'ラヴィから聞いたわ。日本から来たんですって？　……あなたが、ソウイチロウさんのお孫さん'],
+      ['priya', '私、チェスの歴史を調べてるの。チャトランガがペルシャへ伝わって「シャトランジ」に、ヨーロッパで「チェス」に、そして東へ伝わって「シャンチー」や「将棋」になった'],
+      ['priya', 'あなたは、その全部の国をまわってきたのね。……すてき。じゃあ、そのチェス、見せてもらえる？'],
+      ['sora', 'チェスはパリでも指しましたね！　中央をおさえて、ナイトとビショップを早く動かしましょう！'], { battle: 'priya' },
+      { bgm: 'in_city' }, { bg: 'bgLawn' }, { show: 'priya', at: 'l' }, ['priya', '……負けた。あなたのチェス、いろんな国の味がする。パリの石畳と、北京の路地と、東京の畳の味'],
+      ['priya', 'ヴィクラム先生のハヴェリーは、通りの東の細い路地のつきあたり。先生は、もう何十年もチャトランガしか指さないの'], ['priya', '先生に伝えて。「チェスの国の子は、ちゃんと負けました」って'],
+      { stamp: 'lawn' }, { meet: 'priya' }
+    ] },
+    { id: 'i4', ch: 6, no: '第4話', t: 'はじまりの盤', sum: '古い屋敷の中庭。布の盤の上で、千五百年前のゲームが待っていた。', check: '3D：東の路地のつきあたり、ハヴェリーへ', battle: 'vikram', reward: { yen: 5000, exp: 480 }, s: [
+      { walk: 'delhi', goal: 'vikram', hint: 'チェックポイント：通りの東の細い路地、ハヴェリー（古い屋敷）' },
+      { bgm: 'in_city' }, { bg: 'bgHaveli' }, { show: 'vikram', at: 'c' },
+      ['vikram', '……来たか。五十年前、まったく同じ顔をした若者が、この中庭に立っておった'],
+      ['vikram', '宗一郎は、ここで初めてチャトランガを指した。王、臣、象、馬、車、兵——四つの軍の駒じゃ。あやつは目をかがやかせて言った。「このゲームは、世界じゅうを旅してきたんですね」と'],
+      ['vikram', 'わしは答えた。「ならば、お前も旅をして、その親戚たちに会ってきなさい」。……それが、あやつの旅のはじまりじゃ'],
+      { hide: 'vikram' }, { show: 'vikram', at: 'l' }, { show: 'sora', at: 'r' }, ['vikram', 'お前は、その旅をぜんぶたどってきた。ならば、最後にご先祖さまにあいさつしていきなさい'],
+      ['sora', 'チャトランガの象は、ななめ2マス先へとびこえます！　臣はななめに1マスだけ。相手を王だけにしても勝ちですよ！'], { battle: 'vikram' },
+      { bgm: 'in_city' }, { bg: 'bgHaveli' }, { show: 'vikram', at: 'c' }, ['vikram', '……ほっほっほ。見事じゃ。象の二歩を、ちゃんと読んでおった'],
+      ['vikram', '宗一郎から預かったものがある。「わしの孫が、ご先祖さまに勝ったら渡してくれ」とな'],
+      ['', 'ヴィクラム師が布の盤をめくると、その下から、小さく光るかけらが出てきた。'],
+      { item: 'はじまりの駒・第六のかけら', n: 6 }, { stamp: 'haveli' }, { meet: 'vikram' }
+    ] },
+    { id: 'i5', ch: 6, no: '第5話', t: 'ヤムナー川の夜', sum: '川辺に灯るランプ。六つのかけらがそろい、祖父の最後の手紙がひらく。', reward: { yen: 6000, exp: 600 }, s: [
+      { bgm: 'night' }, { bg: 'bgDelhiNight' }, { show: 'sora', at: 'r' }, ['sora', '川の上に、小さなランプの灯りがたくさん流れてく……'],
+      { show: 'ravi', at: 'l' }, ['ravi', 'また来てね！　次はぼくが勝つからね！'], { show: 'priya', at: 'c' }, ['priya', 'あなたの旅の話、論文に書いてもいい？　「ボードゲームをめぐる、ある孫の旅」って'],
+      { hide: 'ravi' }, { hide: 'priya' }, { show: 'vikram', at: 'l' }, ['vikram', '六つのかけらを、ならべてごらん'],
+      ['', '六つのかけらが合わさると、駒の形がうかびあがった。裏には、かすれた文字が刻まれている。'],
+      { cg: 'grandpa' }, ['sojiro', '「よくここまで来た。わしの旅は、この中庭で始まった」'], ['sojiro', '「七つめのかけらは、わしが持っている。わしの旅の、いちばん最後の場所でな」'],
+      ['sojiro', '「そこは、すべての盤がひとつになる場所だ。——最後の一局を、楽しみにしているぞ」'],
+      { bg: 'bgDelhiNight' }, { show: 'sora', at: 'r' }, ['sora', '最後の場所……。おじいちゃん、待っててくださいね'], ['me', 'あと一つ。必ず会いに行く'],
+      { title: ['第六章 完', '最終章は近日公開'] }
+    ] }
+  );
+  MIS.push(
+    { id: 'm23', t: '第六章「デリー」をクリア', ok: () => !!(G.ep.i5 && G.ep.i5.done), r: { yen: 6000, exp: 600 } },
+    { id: 'm24', t: 'チャトランガで臣を取られずに勝つ', ok: () => !!(G.ep.i4 && G.ep.i4.stars && G.ep.i4.stars[1]), r: { yen: 1500, exp: 150 } }
+  );
+
+  /* ---------- おつかい（デリー） ---------- */
+  Object.assign(ERR, {
+    ind1: { place: 'delhi', title: 'チャイ屋の場所', yen: 700,
+      intro: [['あかね', '種をまく子と、チャイ屋さん……通りの人に聞いてみましょう！']],
+      steps: [
+        { x: 7.2, z: 34, ry: -Math.PI / 2, n: 'スパイス屋のおじさん', label: 'スパイス屋に聞く', hint: '通りの東のスパイス屋', lines: [['スパイス屋のおじさん', 'チャイ屋？　この通りには百軒あるよ！　……でも「種まきの子」なら、ジャレビ屋が知ってるかもな']] },
+        { x: 6.0, z: -4.6, ry: -Math.PI / 2, n: 'ジャレビ屋さん', label: 'ジャレビ屋に聞く', hint: 'ジャレビの屋台', lines: [['ジャレビ屋さん', 'ラヴィのことだね。あの子はさっき、カルダモンを買いに行ったよ。牛の向こうのリキシャのおじさんに乗せてもらってた']] },
+        { x: 5.0, z: 3.8, ry: Math.PI, n: 'リキシャのおじさん', label: 'リキシャのおじさんに聞く', hint: '通りのまん中のサイクルリキシャ', lines: [['リキシャのおじさん', 'ラヴィ坊主なら、カルダモンの袋を落としていったよ。ほら、あそこの電柱の下だ']] },
+        { x: -6.2, z: 16, item: 'カルダモンの袋', icon: '🌿', label: '袋を拾う', hint: '通りの西の電柱の下', lines: [['あかね', '緑のさやがいっぱい……カルダモンです！　届けてあげましょう']] },
+        { x: -15.2, z: 30.6, marker: 1, n: 'チャイ屋', label: 'チャイ屋へ届ける', hint: '通りの西の中庭', lines: [['あかね', 'あそこが中庭のチャイ屋さん！']] }
+      ] },
+    ind2: { place: 'delhi', title: 'ハヴェリーへの道', yen: 900,
+      intro: [['あかね', 'ヴィクラム先生の屋敷へ行く前に、手みやげを用意しませんか？　古い路地のお店をのぞいてみましょう']],
+      steps: [
+        { x: 10, z: 7, ry: 0, n: '布屋のおばさん', label: '布屋に聞く', hint: '東の路地の入口', lines: [['布屋のおばさん', 'ヴィクラム先生への手みやげ？　先生はジャレビに目がないのさ。それと、チャトランガの駒をみがく布もね']] },
+        { x: 5.8, z: -2, item: 'あげたてのジャレビ', icon: '🍩', label: 'ジャレビを買う', hint: 'ジャレビの屋台', lines: [['ジャレビ屋さん', 'ヴィクラム先生に？　じゃあ、いちばんきれいなうずまきを包んであげよう！']] },
+        { x: 16.5, z: 13, item: '駒みがきの布', icon: '🧣', label: '布を選ぶ', hint: '東の路地の布の店', lines: [['あかね', 'やわらかい木綿の布……。これなら駒もぴかぴかです']] },
+        { x: 26.6, z: 10, marker: 1, n: 'ハヴェリー', label: 'ハヴェリーへ', hint: '路地のつきあたりの屋敷', lines: [['あかね', 'このアーチの奥が、ヴィクラム先生の中庭です']] }
+      ] }
+  });
+  Object.assign(ERR_AT, { i2: ['ind1', 0], i4: ['ind2', 0] });
+  try { errandInsert(); } catch (e) {}
   /* =====================================================================
      起動
      ===================================================================== */

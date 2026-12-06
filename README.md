@@ -21,5 +21,6 @@
 
 - 街ごとの作り：`buildPlace0` と、`asaExtend` / `nyExtend` / `akExtend`、`asaDistricts` / `nyDistricts` / `akDistricts`
 - おつかい：`ERR` と `ERR_AT`
+- 第六章インド（デリー）：街・台詞・チャトランガはすべて `09-world-trip.js` の後ろのほう（`buildDelhi`、`GE.chaturanga`、`i1`〜`i5` の話）
 - 3Dモデルの置き方：`trgPlace`、`trgCity`、`trgShop`
 - `__A[番号]` は `assets/` から読み込んだデータです（番号の順番は `index.html` の `ASSETS` の並び）。番号を変えないでください。
