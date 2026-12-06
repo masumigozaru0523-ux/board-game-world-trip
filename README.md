@@ -12,16 +12,13 @@
   - `06-main.js`：音（駒音・BGM）
   - `07-rank-lib.js`：ランク
   - `08-dojo3d.js`：3D道場・アバター
-  - `09-world-trip.js`：**世界旅行の本体**（街の3D、ストーリー、ミニゲーム、おつかい、キャラクターの会話など）。ひとつの大きな関数の中に全部入っているので、中の関数どうしは同じ名前を共有しています。
+  - `09-world-trip.js`：**世界旅行の本体**（街の3D、ストーリー、ミニゲーム、おつかいなど）。ひとつの大きな関数の中に全部入っているので、中の関数どうしは同じ名前を共有しています。
 - `assets/`：3Dデータと画像
   - `*.glb`：建物・車・小物の3Dモデル（浅草・パリ・北京・秋葉原・ニューヨーク）
   - `*.bin`：キャラクター（VRM）のデータ
-  - `pic1〜4.webp`：火花と三月なのかの立ち絵（普通・笑顔）
 
 ## 直すときのヒント
 
-- 火花と三月なのかの台詞：`09-world-trip.js` の `CHR_LINES`（1人ずつ）と `CHR_DUO`（かけ合い）
-- 出てくる確率：同じファイルの `chrPlace` の `roll > .42`
 - 街ごとの作り：`buildPlace0` と、`asaExtend` / `nyExtend` / `akExtend`、`asaDistricts` / `nyDistricts` / `akDistricts`
 - おつかい：`ERR` と `ERR_AT`
 - 3Dモデルの置き方：`trgPlace`、`trgCity`、`trgShop`
