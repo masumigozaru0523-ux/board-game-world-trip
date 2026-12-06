@@ -2773,14 +2773,14 @@
     const cv = $('mgC'), g = cv.getContext('2d'); let over = false, raf = 0, last = performance.now(), T = 0, banner = null;
     const fit = () => { const w = $('mgW'); if (!w || !el.isConnected) return; const sd = w.querySelector('.mside'), bw = w.clientWidth - 4 - (sd && sd.offsetWidth ? sd.offsetWidth + 30 : 0), bh = w.clientHeight - 4, s = Math.min(bw / CW, bh / CH2); cv.style.width = Math.floor(CW * s) + 'px'; cv.style.height = Math.floor(CH2 * s) + 'px'; };
     const api = {
-      g, W: CW, H: CH2, lv: opt.level | 0, opp: opt.oppName, oppImg: opt.oppImg, sfx: MGA, mode: opt.mode || 'ai', me: opt.me | 0, names: opt.names, seed: opt.seed, send: d => { try { opt.send && opt.send(d); } catch (e) {} }, onRemote: null, get t() { return T; },
+      g, W: CW, H: CH2, boss: !!opt.boss, lv: opt.level | 0, opp: opt.oppName, oppImg: opt.oppImg, sfx: MGA, mode: opt.mode || 'ai', me: opt.me | 0, names: opt.names, seed: opt.seed, send: d => { try { opt.send && opt.send(d); } catch (e) {} }, onRemote: null, get t() { return T; },
       msg(t) { const m = $('mgM'); if (m && m.textContent !== (t || '')) { m.textContent = t || ''; setTimeout(fit, 0); } },
       score(h) { const m = $('mgS'); if (m) m.innerHTML = h; },
       banner(t, sub, dur, col) { banner = { t, sub, u: 0, dur: dur || 1.4, col: col || '#ffd98a' }; },
       pad(btns) { const p = $('mgP'); p.innerHTML = btns.map((b, i) => '<button data-i="' + i + '">' + b.t + '</button>').join(''); p.querySelectorAll('button').forEach(bt => { const b = btns[+bt.dataset.i]; let rep = null;
         const dn = e => { e.preventDefault(); bt.classList.add('on'); b.down && b.down(); if (b.rep) { clearInterval(rep); let k = 0; rep = setInterval(() => { if (++k > 3) b.down(); }, 55); } }, upf = e => { bt.classList.remove('on'); clearInterval(rep); b.up && b.up(); };
         bt.addEventListener('pointerdown', dn); bt.addEventListener('pointerup', upf); bt.addEventListener('pointerleave', upf); bt.addEventListener('pointercancel', upf); }); setTimeout(fit, 0); },
-      end(win, info) { if (over) return; over = true; info = info || {}; MGA.fanfare(win); api.banner(win ? 'YOU WIN!' : 'YOU LOSE…', info.why || '', 2.2, win ? '#ffd24a' : '#9ab0ff');
+      end(win, info) { if (over) return; over = true; info = info || {}; MGA.fanfare(win); api.banner(info.title || (win ? 'YOU WIN!' : 'YOU LOSE…'), info.why || '', 2.2, win ? '#ffd24a' : '#9ab0ff');
         setTimeout(() => { cancelAnimationFrame(raf); window.removeEventListener('resize', fit); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); el.hidden = true; try { game && game.stop && game.stop(); } catch (e) {} opt.onEnd(win, Object.assign(info, { stars: win ? D.starOf(info) : [false, false, false] })); }, 2300); },
       get over() { return over; }
     };
@@ -3129,6 +3129,11 @@
         A.banner(txt, nmOf(who) + '　第' + (frame + 1) + 'フレーム', 1.3, col);
         /* 次の投球へ */
         let frameOver; if (!last) frameOver = fr[0] === 10 || fr.length === 2; else frameOver = fr.length === 3 || (fr.length === 2 && fr[0] + fr[1] < 10);
+        if (A.boss) { /* ボス戦：2回投げて、倒したピンの合計で攻撃 */
+          const tot = rolls[0].reduce((x, y) => x + y, 0);
+          if (rolls[0].length >= 2) { state = 'wait'; setTimeout(() => { if (done) return; done = true; A.end(true, { title: 'ATTACK!', why: '2投で ' + tot + ' 本！', pins: tot, strikes: stats.strikes, score: tot }); }, 1400); return; }
+          state = 'wait'; settle = 0; setTimeout(() => { if (done) return; sweep = .5; if (allDown) rack(); else rack(true); roll++; ball = null; camZ = -1.5; state = 'aim'; fast = 1; A.msg('あと1投！　ボールの位置から上へスワイプ'); }, 1500); return;
+        }
         const resetAll = frameOver || allDown;
         state = 'wait'; settle = 0;
         setTimeout(() => {
@@ -7846,7 +7851,7 @@ else
   );
   { const m8 = MIS.find(m => m.id === 'm8'); if (m8) { m8.t = '第一章の★を9個すべて集める'; m8.ok = () => EP.filter(e => e.ch === 1).reduce((a, e) => a + ((G.ep[e.id] && G.ep[e.id].stars) || []).filter(Boolean).length, 0) >= 9; m8.pr = () => EP.filter(e => e.ch === 1).reduce((a, e) => a + ((G.ep[e.id] && G.ep[e.id].stars) || []).filter(Boolean).length, 0) + '/9'; } }
   const chDone = n => { const l = EP.filter(e => e.ch === n); return l.length && l.every(e => G.ep[e.id] && G.ep[e.id].done); };
-  const MAXCH = 6; const chOpen = n => n <= MAXCH && (n === 1 || (n === 6 ? chDone(4) && chDone(5) : n < 4 ? chDone(n - 1) : chDone(3) && !!G.route && (rtCh(G.route) === n || chDone(rtCh(G.route)))));
+  const MAXCH = 7; const chOpen = n => n <= MAXCH && (n === 1 || n === 7 ? (n === 1 || chDone(6)) : (n === 6 ? chDone(4) && chDone(5) : n < 4 ? chDone(n - 1) : chDone(3) && !!G.route && (rtCh(G.route) === n || chDone(rtCh(G.route)))));
   const curChap = () => { const ni = nextEp(); return ni >= 0 ? EP[ni].ch : G.route ? rtCh(rtOther(G.route)) : 3; };
   /* 章の最初の話は、前の章の最後の話が終わっていれば開く（EPの並び順どおり） */
 
@@ -7856,7 +7861,7 @@ else
     if (place === 'tokyo') { buildTokyo(); tokyoExtras(); tokyoDetails(); asaDetails(); W.bounds = [-34, 34, -50, 46]; asaExtend(); asaDistricts(); try { asaModels(); } catch (e) { console.warn('trp', e); } W.surf = 'stone'; W.amb = 'tokyo'; }
     else if (place === 'haneda') { buildHaneda3(); hanedaRail(); } else if (place === 'cabin') buildCabin(); else if (place === 'train') buildTrain();
     else if (place === 'cdg') buildCDG3(); else if (place === 'ist') buildAirport('tr'); else if (place === 'pek') buildPEK3(); else if (place === 'acc') buildAirport('gh');
-    else if (place === 'del') { buildAirport('in'); P.x = -20; } else if (place === 'delhi') buildDelhi(); else if (place === 'akiba') buildAkiba(); else if (place === 'jfk') buildJFK3(); else if (place === 'ny') buildNY();
+    else if (place === 'del') { buildAirport('in'); P.x = -20; } else if (place === 'delhi') buildDelhi(); else if (place === 'sky') buildSky(); else if (place === 'akiba') buildAkiba(); else if (place === 'jfk') buildJFK3(); else if (place === 'ny') buildNY();
     else if (place === 'paris') { buildParis(); parisDetails(); } else if (place === 'istanbul') buildIstanbul(); else if (place === 'beijing') buildBeijing2(); else if (place === 'accra') buildAccra();
   }
   function collide(p, r) {
@@ -7927,19 +7932,19 @@ else
   function fly(toAir) { boardFlight(toAir, () => arrive(toAir)); }
   /* ---------- 出発便（クリアした章の国へ飛べる） ---------- */
   function departures() {
-    const inJP = ['haneda', 'tokyo', 'akiba'].indexOf(W.place) >= 0, ICON = ['', '🗼', '🥐', '🏮', '🎮', '🗽', '🐘'], GAMES = { 6: 'パッラングジ・チェス・チャトランガ', 1: '将棋・五目並べ', 2: 'チェス', 3: 'シャンチー', 4: 'パズル・シューティング・リズム', 5: 'ボウリング・ダーツ・ビリヤード' };
+    const inJP = ['haneda', 'tokyo', 'akiba'].indexOf(W.place) >= 0, ICON = ['', '🗼', '🥐', '🏮', '🎮', '🗽', '🐘', '☁️'], GAMES = { 7: '盤の守り神との決戦・詰将棋・2手詰め', 6: 'パッラングジ・チェス・チャトランガ', 1: '将棋・五目並べ', 2: 'チェス', 3: 'シャンチー', 4: 'パズル・シューティング・リズム', 5: 'ボウリング・ダーツ・ビリヤード' };
     const rows = CHAP.slice().sort((a, b) => chNo(a.n) - chNo(b.n)).map(c => { const open = chOpen(c.n), here = (chapOf(W.place || 'haneda').n === c.n) || (inJP && c.cc === 'jp'), atAir = PLACE[W.place] && PLACE[W.place].air;
       let btn = ''; if (open) { if (!here) btn = '<button class="p" data-fl="' + c.air + '">出発</button>'; else if (atAir && W.place === c.air) btn = '<button class="p" data-tx="' + c.city + '">街へ</button>'; else if (!atAir && W.place !== c.city && c.cc === 'jp') btn = '<button class="p" data-tx="' + c.city + '">タクシー</button>'; else if (!atAir) btn = '<button class="p" data-ap="' + c.air + '">空港へ</button>'; }
       return '<div class="row"><span style="font-size:22px">' + (open ? ICON[c.n] : '🔒') + '</span><span><b>第' + chNo(c.n) + '章　' + c.name + '（' + c.en + '）</b><small>' + (open ? GAMES[c.n] + (here ? '　・いまいる国' : '') : (c.n > 3 && !G.route ? '第三章「北京」の最後に選べます' : '前の章をクリアすると出発できます')) + '</small></span>' + btn + '</div>'; }).join('');
     const p = mk('wgPop', '', '<div class="bx"><h2>✈ 出発便のご案内</h2><div style="font-size:12px;color:#aab3d0;margin-bottom:8px">章をクリアすると、次の国への便が出ます。</div>' + rows +
-      '<div class="row" style="opacity:.5"><span style="font-size:22px">🔒</span><span><b>最終章　？？？</b><small>近日公開</small></span></div><div style="text-align:right;margin-top:12px"><button id="wgPc">とじる</button></div></div>');
+      '<div style="text-align:right;margin-top:12px"><button id="wgPc">とじる</button></div></div>');
     $('wgPc').onclick = () => p.hidden = true;
-    p.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { p.hidden = true; walkDone = null; W.goal = null; fly(b.dataset.fl); });
+    p.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { p.hidden = true; walkDone = null; W.goal = null; if (b.dataset.fl === 'sky') return skyTrip(); fly(b.dataset.fl); });
     p.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => { p.hidden = true; if (W.place === 'akiba' && b.dataset.ap === 'haneda') return trainRide('haneda', () => arrive('haneda')); taxi(b.dataset.ap); });
     p.querySelectorAll('[data-tx]').forEach(b => b.onclick = () => { p.hidden = true; walkDone = null; W.goal = null; if (b.dataset.tx === 'akiba' && W.place === 'haneda') return trainRide('akiba', () => arrive('akiba')); taxi(b.dataset.tx); });
   }
   function freeWalk() {
-    const L = { 1: [['haneda', '✈️', '東京国際空港（羽田）'], ['tokyo', '🏮', '浅草・仲見世通り']], 2: [['cdg', '✈️', 'パリ＝シャルル・ド・ゴール空港'], ['paris', '🥐', 'パリ・左岸の大通り']], 3: [['pek', '✈️', '北京大興国際空港'], ['beijing', '🏯', '北京・胡同と王府井']], 4: [['akiba', '🎮', '秋葉原・電気街']], 5: [['jfk', '✈️', 'ジョン・F・ケネディ国際空港'], ['ny', '🗽', 'ニューヨーク・ミッドタウン']], 6: [['del', '✈️', 'インディラ・ガンディー国際空港'], ['delhi', '🐘', 'デリー・チャンドニー・チョーク']] };
+    const L = { 1: [['haneda', '✈️', '東京国際空港（羽田）'], ['tokyo', '🏮', '浅草・仲見世通り']], 2: [['cdg', '✈️', 'パリ＝シャルル・ド・ゴール空港'], ['paris', '🥐', 'パリ・左岸の大通り']], 3: [['pek', '✈️', '北京大興国際空港'], ['beijing', '🏯', '北京・胡同と王府井']], 4: [['akiba', '🎮', '秋葉原・電気街']], 5: [['jfk', '✈️', 'ジョン・F・ケネディ国際空港'], ['ny', '🗽', 'ニューヨーク・ミッドタウン']], 6: [['del', '✈️', 'インディラ・ガンディー国際空港'], ['delhi', '🐘', 'デリー・チャンドニー・チョーク']], 7: [['sky', '☁️', '天空の盤の島']] };
     const rows = CHAP.slice().sort((a, b) => chNo(a.n) - chNo(b.n)).map(c => { const open = chOpen(c.n), first = EP.find(e => e.ch === c.n), firstOk = !!(first && G.ep[first.id] && G.ep[first.id].done);
       return '<div style="color:#ffd98a;margin:10px 0 2px">第' + chNo(c.n) + '章　' + c.name + '</div>' + L[c.n].map(([pl, ic, nm]) => { const ok = c.n === 1 ? (pl === 'haneda' || !!(G.ep.c1e3 && G.ep.c1e3.done)) : firstOk;
         return '<div class="row"><span style="font-size:24px">' + ic + '</span><span><b>' + nm + '</b><small>' + (ok ? (PLACE[pl].air ? '到着ロビー・その国らしいお店' : 'ライバルと再戦・街の人と話す') : open ? '第1話をクリアすると行けます' : 'ストーリーを進めると行けます') + '</small></span><button class="p" data-pl="' + pl + '"' + (ok ? '' : ' disabled') + '>行く</button></div>'; }).join(''); }).join('');
@@ -7985,6 +7990,8 @@ else
       if (c.title) { ADV.busy = true; const d = document.createElement('div'); d.className = 'ttl'; d.innerHTML = '<div><b>' + c.title[0] + '</b><span>' + c.title[1] + '</span></div>'; $('wgAdv').appendChild(d); sfx.taiko(); await wait(3000); d.remove(); ADV.busy = false; if (!ADV) return; continue; }
       if (c.stamp) { ADV.busy = true; G.stamps[c.stamp] = 1; save(); MUS.jingle('stamp'); const S0 = STAMPS[c.stamp] || ['', c.stamp]; const d = document.createElement('div'); d.className = 'stp'; d.innerHTML = S0[0] + '<br>' + S0[1] + '<br>勝'; $('wgAdv').appendChild(d); await wait(1800); d.remove(); ADV.busy = false; if (!ADV) return; continue; }
       if (c.item) { ADV.busy = true; G.pieces = Math.max(G.pieces || 0, c.n || 1); save(); MUS.jingle('win'); const d = document.createElement('div'); d.className = 'itm'; d.innerHTML = '<div class="ic">🧩</div><div style="font-family:var(--jp-display);font-size:20px;color:#ffd98a;margin-top:6px">' + c.item + '</div><div style="font-size:13px;margin-top:4px">を手に入れた！（' + (c.n || 1) + ' / 7）</div>'; $('wgAdv').appendChild(d); await tapWait(d); ADV.busy = false; if (!ADV) return; continue; }
+      if (c.boss) { hide('wgAdv'); const r = await bossBattle({ story: 1 }); stopWorld(); if (!ADV) return; mk('wgAdv'); $('wgAdv').hidden = false; if (!r) { ADV = null; return storyMap(); } continue; }
+      if (c.credits) { ADV.busy = true; await credits(); ADV.busy = false; if (!ADV) return; continue; }
       if (c.battle) { const id = c.battle, st = ADV; hide('wgAdv'); const r = await battleFlow(id, st.e.id); if (!ADV) return; mk('wgAdv'); $('wgAdv').hidden = false; if (!r) { ADV = null; return storyMap(); } continue; }
       if (c.errand) { hide('wgAdv'); await errandRun(c.errand); if (!ADV) return; $('wgAdv').hidden = false; { const pl = ERR[c.errand].place; MUS.play(chapOf(pl).bgm.city); } continue; }
       if (c.walk) { hide('wgAdv'); await walkCheckpoint(c.walk, c.goal, c.hint); if (!ADV) return; $('wgAdv').hidden = false; MUS.play(chapOf(c.walk).bgm[PLACE[c.walk].air ? 'air' : 'city']); continue; }
@@ -8042,7 +8049,7 @@ else
       return '<div class="node' + (done ? ' done' : '') + (now ? ' now' : '') + (open ? '' : ' lock') + '" data-ep="' + i + '"><div class="th" style="background-image:url(' + (open ? _img(bgk) : '') + ')"></div><div class="tx"><small>' + e.no + (e.battle ? '　<span class="tag">対局</span>' : '') + (e.check ? '　<span class="tag cp">チェックポイント</span>' : '') + '</small><b>' + (open ? e.t : '？？？') + '</b>' + (open ? '<em>' + e.sum + '</em>' : '') + '</div>' + stars + '</div>'; }).join('');
     const cs = list.reduce((a, [e]) => a + ((G.ep[e.id] && G.ep[e.id].stars) || []).filter(Boolean).length, 0), cmax = list.filter(([e]) => e.battle).length * 3;
     try { applyRoute(); } catch (e) {}
-    const tabs = '<div class="chtabs">' + CHAP.slice().sort((a, b) => chNo(a.n) - chNo(b.n)).map(c => '<button data-ch="' + c.n + '" class="' + (c.n === chn ? 'on' : '') + (chOpen(c.n) ? '' : ' lk') + '">' + (chOpen(c.n) ? '' : '🔒') + '第' + chNo(c.n) + '章 ' + c.name + '</button>').join('') + '<button class="lk">🔒第6章 ？？？</button></div>';
+    const tabs = '<div class="chtabs">' + CHAP.slice().sort((a, b) => chNo(a.n) - chNo(b.n)).map(c => '<button data-ch="' + c.n + '" class="' + (c.n === chn ? 'on' : '') + (chOpen(c.n) ? '' : ' lk') + '">' + (chOpen(c.n) ? '' : '🔒') + '第' + chNo(c.n) + '章 ' + c.name + '</button>').join('') + '</div>';
     const p = page('wgMap', 'ストーリー', tabs + (chOpen(chn) ? '<div class="chap" style="background-image:url(' + _img(C.bg) + ')"><div><small>CHAPTER ' + chNo(chn) + '</small><b>第' + KAN[chNo(chn)] + '章　' + C.name + (C.route ? '<span style="font-size:.6em;margin-left:.5em;color:#ffd98a">' + (C.route === 'jp' ? '日本ルート' : 'アメリカルート') + '</span>' : '') + '</b><em>⭐ ' + cs + ' / ' + cmax + '　・　' + list.filter(([e]) => G.ep[e.id] && G.ep[e.id].done).length + ' / ' + list.length + '話</em></div></div><div class="route">' + nodes + '</div>' : '<div class="chap lock" style="background-image:url(' + _img('clouds') + ')"><div><small>LOCKED</small><b style="font-size:22px">' + (chn > 3 ? (G.route ? 'もう一方の章をクリアすると解放' : '第三章「北京」の最後に選べます') : '第' + (chn - 1) + '章をクリアすると解放') + '</b></div></div>'), 'story');
     p.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => storyMap(+b.dataset.ch));
     p.querySelectorAll('[data-ep]').forEach(n => n.onclick = () => { const i = +n.dataset.ep; if (!epOpen(i)) return toast('前の話をクリアすると読めます'); epDetail(i); });
@@ -9657,6 +9664,742 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
     P.x = 1.5; P.z = 56; P.ry = 0; P.yaw = 0; W.name = 'デリー・チャンドニー・チョーク'; W.surf = 'stone'; W.amb = 'tokyo';
     setRegions([[-8.6, 8.6, -46, 62], [-26, 26, -64, -44], [-25, -8, 23.5, 36.5], [8, 26, 6.2, 13.8], [25.5, 40.6, 1.4, 18.6]]);
   }
+  const SKY_GLB = {
+    island: __A[43],
+    kami: __A[44],
+  };
+  window.SKY_GLB = SKY_GLB;
+  /* =====================================================================
+     最終章：天空の盤の島（すべての盤がひとつになる場所）
+     島と守り神の3Dモデルは Blender（bpy）で作った GLB（skydata.js の SKY_GLB）
+     ===================================================================== */
+  /* ---------- 音楽 ---------- */
+  (function () {
+    const A = MUS.api; if (!A) return; const v = A.voice, dr = A.drum, ch = A.chord, D = (n, tr) => MUS.def(n, tr);
+    /* 天空の島：ゆったりした琴の分散和音・笛・鐘のきらめき */
+    D('fin_sky', { bpm: 76, bars: 8, prog: [[62, 'M7'], [59, 'm7'], [55, 'M7'], [57, 'add9'], [62, 'M7'], [64, 'm7'], [55, 'M7'], [57, 'M']],
+      mel: [[78, 0, 0, 0, 76, 0, 74, 0, 76, 0, 0, 0, 0, 0, 0, 0], [74, 0, 0, 0, 71, 0, 0, 0, 69, 0, 71, 0, 0, 0, 0, 0], [74, 0, 76, 0, 78, 0, 0, 0, 81, 0, 0, 0, 79, 0, 78, 0], [76, 0, 0, 0, 0, 0, 0, 0, 73, 0, 74, 0, 76, 0, 0, 0]],
+      f(b, s, t, d) { const c = ch(...this.prog[b % 8]); if (s === 0) { v('pad', c[0] - 12, t, d * 15, .05, .9); v('pad', c[2] - 12, t, d * 15, .04, .9); v('bass', c[0] - 24, t, d * 12, .16); }
+        if (s % 2 === 0) v('zheng', c[[0, 1, 2, 3, 2, 1, 2, 3][s / 2]] + 12, t, d * 3, .07, .5);
+        const m = this.mel[b % 4][s]; if (m && b >= 2) v('flute', m, t, d * 3.5, .06, .6);
+        if (s === 12 && b % 2) v('bell', c[2] + 24, t, d * 6, .025, .9); } });
+    /* 盤の守り神との決戦：太鼓・弦のきざみ・低音のオスティナート */
+    D('fin_boss', { bpm: 152, bars: 8, prog: [[50, 'm'], [46, 'M'], [48, 'M'], [45, 'M'], [50, 'm'], [53, 'M'], [55, 'm'], [45, 'M']],
+      mel: [[74, 0, 0, 72, 74, 0, 77, 0, 76, 0, 74, 0, 72, 0, 69, 0], [70, 0, 0, 69, 70, 0, 74, 0, 72, 0, 0, 0, 70, 0, 69, 0], [72, 0, 0, 70, 72, 0, 76, 0, 79, 0, 77, 0, 76, 0, 72, 0], [73, 0, 0, 0, 76, 0, 0, 0, 81, 0, 79, 0, 76, 0, 73, 0]],
+      f(b, s, t, d) { const c = ch(...this.prog[b % 8]);
+        v('bass', c[0] - 12 + (s % 4 === 3 ? 12 : 0), t, d * .9, .3);
+        if (s % 2 === 0) c.forEach((x, i) => v('str', x + 12, t + i * .004, d * .8, .045, .2));
+        const m = this.mel[b % 4][s]; if (m && b >= 2) v('lead', m, t, d * 1.8, .07, .3);
+        if (s === 0 || s === 6 || s === 10) dr('taiko', t, .9); if (s === 4 || s === 12) dr('snare', t, .45); if (s % 2 === 1) dr('hat', t, .12);
+        if (s === 0 && b % 4 === 0) dr('gong', t, .5); if (s === 14 && b % 2 === 1) dr('tom', t, .5); } });
+    /* 再会とエンディング：ピアノと弦 */
+    D('fin_end', { bpm: 68, bars: 8, prog: [[60, 'add9'], [55, 'M'], [57, 'm7'], [53, 'M7'], [60, 'M'], [55, 'M'], [53, 'M7'], [55, 'M']],
+      mel: [[76, 0, 0, 0, 79, 0, 0, 0, 77, 0, 76, 0, 74, 0, 0, 0], [74, 0, 0, 0, 72, 0, 74, 0, 76, 0, 0, 0, 0, 0, 0, 0], [72, 0, 0, 0, 76, 0, 0, 0, 79, 0, 81, 0, 79, 0, 0, 0], [77, 0, 0, 0, 76, 0, 74, 0, 72, 0, 0, 0, 0, 0, 0, 0]],
+      f(b, s, t, d) { const c = ch(...this.prog[b % 8]); if (s === 0) { v('str', c[0], t, d * 15, .05, .8); v('str', c[2], t, d * 15, .04, .8); v('bass', c[0] - 24, t, d * 14, .14); }
+        if (s % 2 === 0) v('piano', c[[0, 1, 2, 1, 3 % c.length, 1, 2, 1][s / 2]] + (s >= 8 ? 12 : 0), t, d * 4, .09, .5);
+        const m = this.mel[b % 4][s]; if (m) v('piano', m + 12, t, d * 5, .11, .6); if (s === 8 && b % 4 === 3) v('bell', 88, t, d * 6, .02, .9); } });
+  })();
+
+  /* ---------- 登場人物 ---------- */
+  Object.assign(CH, {
+    kami: { n: '盤の守り神', full: '盤の守り神', img: 'kamiP', col: '#9a6ad8', age: '年齢なし・すべての盤の番人', prof: '雲の上の島で、世界じゅうの盤とゲームを見守ってきた守り神。王将の胴、キングの冠、碁石の腕、ボウリングの玉をもつ。挑む者の「遊びの心」をためす。' },
+    sojiroF: { n: '祖父・宗一郎', full: '宗一郎（そういちろう）', img: 'sojiroP', col: '#e8d8a8', age: '78歳・伝説の旅人', prof: '世界のボードゲームを集めて旅した伝説の人物。「はじまりの駒」の七つめのかけらを持って、天空の盤の島で孫を待っていた。' }
+  });
+  PORT.sojiroP = Object.assign({}, PORT.grandpa || { sex: 'm', old: 2, grey: 1, skin: '#eebc98', hair: '#e8e4dc', style: 'short', top: { type: 'coat', c1: '#6a4a2a', scarf: '#9a2a22' }, acc: ['hat', 'beard', 'glasses'] }, { mouth: 'smile', bg: ['#ffe8c0', '#fffaf0'] });
+  RIV.kami = { ch: 'kami', game: 'shogi', level: 140, h: 'hirate', prize: 0, free: '……挑む者よ', win: '', lose: '' };
+  Object.assign(STAMPS, { tenku: ['天空', '盤の守り神'] });
+  /* 守り神の立ち絵（キャンバスで描く） */
+  function kamiPortrait() {
+    const c = document.createElement('canvas'); c.width = 600; c.height = 800; const g = c.getContext('2d');
+    const bg = g.createRadialGradient(300, 330, 20, 300, 330, 300); bg.addColorStop(0, 'rgba(150,100,230,.55)'); bg.addColorStop(1, 'rgba(150,100,230,0)'); g.fillStyle = bg; g.fillRect(0, 0, 600, 800);
+    g.strokeStyle = '#e8b848'; g.lineWidth = 12; g.beginPath(); g.arc(300, 250, 210, 0, 7); g.stroke(); g.strokeStyle = 'rgba(120,220,255,.7)'; g.lineWidth = 4; g.beginPath(); g.arc(300, 250, 184, 0, 7); g.stroke();
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, x = 300 + Math.cos(a) * 210, y = 250 + Math.sin(a) * 210; g.fillStyle = i % 2 ? '#d8a868' : (i % 4 ? '#16121a' : '#f6f4ee'); g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill(); }
+    /* すそ（市松） */
+    for (let r = 0; r < 6; r++) for (let k = -6; k < 6; k++) { const y = 560 + r * 42, w = 150 + r * 26, x0 = 300 + k * w / 6; g.fillStyle = (r + k) & 1 ? '#efe8d8' : '#1c1426'; g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + w / 6, y); g.lineTo(x0 + (w + 26) / 6 + 4, y + 42); g.lineTo(x0 - 4, y + 42); g.fill(); }
+    /* 胴：将棋の駒 */
+    const pc = (cx, cy, w, h) => { g.beginPath(); g.moveTo(cx - w / 2, cy + h / 2); g.lineTo(cx + w / 2, cy + h / 2); g.lineTo(cx + w * .4, cy - h * .28); g.lineTo(cx, cy - h / 2); g.lineTo(cx - w * .4, cy - h * .28); g.closePath(); };
+    g.fillStyle = '#2a1838'; pc(300, 470, 300, 330); g.fill(); g.strokeStyle = '#e8b848'; g.lineWidth = 10; g.stroke();
+    const wd = g.createLinearGradient(0, 330, 0, 620); wd.addColorStop(0, '#f2cf8a'); wd.addColorStop(1, '#c8904a'); g.fillStyle = wd; pc(300, 480, 240, 270); g.fill();
+    g.fillStyle = '#1a1008'; g.font = '900 92px "Yuji Syuku","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('王', 300, 440); g.fillText('将', 300, 540);
+    /* 肩の円い駒 */
+    [[130, 330], [470, 330]].forEach(([x, y]) => { g.fillStyle = '#f2e6cc'; g.beginPath(); g.arc(x, y, 62, 0, 7); g.fill(); g.strokeStyle = '#c82828'; g.lineWidth = 6; g.beginPath(); g.arc(x, y, 50, 0, 7); g.stroke(); g.fillStyle = '#c82828'; g.font = '900 54px serif'; g.fillText('帥', x, y + 2); });
+    /* 頭と冠 */
+    g.fillStyle = '#0c0a14'; g.beginPath(); g.ellipse(300, 250, 78, 88, 0, 0, 7); g.fill();
+    g.fillStyle = '#ffd060'; g.shadowColor = '#ffb030'; g.shadowBlur = 24; g.beginPath(); g.ellipse(270, 258, 15, 9, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(330, 258, 15, 9, 0, 0, 7); g.fill(); g.shadowBlur = 0;
+    const gd = g.createLinearGradient(0, 80, 0, 180); gd.addColorStop(0, '#fff0a8'); gd.addColorStop(1, '#b8862a'); g.fillStyle = gd;
+    g.beginPath(); g.moveTo(218, 180); g.lineTo(382, 180); g.lineTo(400, 110); g.lineTo(360, 120); g.lineTo(300, 92); g.lineTo(240, 120); g.lineTo(200, 110); g.closePath(); g.fill();
+    g.fillRect(292, 30, 16, 70); g.fillRect(270, 46, 60, 14); [[250, 150, '#c82828'], [300, 140, '#b060ff'], [350, 150, '#c82828']].forEach(([x, y, cc]) => { g.fillStyle = cc; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); });
+    /* 胸の宝珠 */
+    const cg = g.createRadialGradient(300, 610, 2, 300, 610, 30); cg.addColorStop(0, '#fff'); cg.addColorStop(.4, '#c080ff'); cg.addColorStop(1, '#6a20c8'); g.fillStyle = cg; g.beginPath(); g.arc(300, 600, 26, 0, 7); g.fill();
+    return c.toDataURL('image/png');
+  }
+  try { IMG.kamiP = kamiPortrait(); } catch (e) { IMG.kamiP = ''; }
+
+  /* ---------- 章・場所 ---------- */
+  CHAP.push({ n: 7, cc: 'sky', name: '天空の盤の島', en: 'THE SKY BOARD', air: 'sky', city: 'sky', bg: 'bgSky', cityBg: 'bgSky', bgm: { air: 'fin_sky', city: 'fin_sky' }, cur: '¥', fare: [0, 0], car: 'car', flight: '雲の上・高度3,000m', amb: 'tokyo' });
+  Object.assign(PLACE, { sky: { ch: 7 } });
+  Object.assign(IMGNAME, { bgSky: '天空の盤の島', bgSkyAltar: '雲の上の祭壇', bgSkyNight: '星の海の島', bgShip: '飛行船の甲板' });
+  Object.keys(IMGNAME).forEach(k => { if (k.startsWith('bg') && !(k in IMG)) IMG[k] = ''; });
+  Object.assign(CITY_OF, { sky: 'sky' });
+  Object.assign(INFO, { sky: ['ここは雲の上。島の真ん中の広場から、西に将棋盤、東にチェス盤、北にボウリングのレーンの橋があります。', '橋をわたった先が、盤の守り神の祭壇です。'] });
+  Object.assign(TALK2, { 7: ['雲の上なのに、桜がさいてる……！', '島のまんなかの地球儀、盤のマス目でできてるんです', 'おじいちゃん、この島のどこかにいるんですよね', '西の将棋盤、東のチェス盤……ほんとうに、すべての盤がひとつになる場所ですね'] });
+  Object.assign(NPCSET, { sky: [] });
+
+  /* ---------- 背景の絵（キャンバス） ---------- */
+  function skyScene(k) {
+    const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('2d'), night = k === 'bgSkyNight';
+    const s = g.createLinearGradient(0, 0, 0, 720); if (night) { s.addColorStop(0, '#0a0c2a'); s.addColorStop(.6, '#2a2a6a'); s.addColorStop(1, '#6a5a9a'); } else { s.addColorStop(0, '#4a8ae0'); s.addColorStop(.55, '#a8d4ff'); s.addColorStop(1, '#ffe8d0'); } g.fillStyle = s; g.fillRect(0, 0, 1280, 720);
+    if (night) for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(255,255,240,' + Math.random() + ')'; g.fillRect(Math.random() * 1280, Math.random() * 480, 2, 2); }
+    else { const sun = g.createRadialGradient(980, 160, 10, 980, 160, 240); sun.addColorStop(0, 'rgba(255,250,220,.95)'); sun.addColorStop(1, 'rgba(255,250,220,0)'); g.fillStyle = sun; g.fillRect(0, 0, 1280, 720); }
+    /* 雲の海 */
+    for (let i = 0; i < 70; i++) { const x = Math.random() * 1400 - 60, y = 520 + Math.random() * 220, r = 50 + Math.random() * 90; g.fillStyle = night ? 'rgba(150,150,210,.5)' : 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    /* 浮島 */
+    const isl = (cx, cy, w, h) => { g.fillStyle = night ? '#3a3050' : '#8a7058'; g.beginPath(); g.moveTo(cx - w, cy); g.quadraticCurveTo(cx - w * .4, cy + h * .5, cx, cy + h); g.quadraticCurveTo(cx + w * .4, cy + h * .5, cx + w, cy); g.fill(); g.fillStyle = night ? '#2a5a4a' : '#6ab84a'; g.beginPath(); g.ellipse(cx, cy, w, h * .12, 0, 0, 7); g.fill(); };
+    isl(640, 420, 380, 240); isl(170, 260, 90, 90); isl(1110, 330, 110, 100);
+    if (k === 'bgSkyAltar' || k === 'bgSkyNight') { g.fillStyle = night ? '#c8c0e0' : '#f6f2ea'; g.fillRect(500, 220, 46, 200); g.fillRect(734, 220, 46, 200); g.beginPath(); g.arc(640, 240, 140, Math.PI, 0); g.lineWidth = 34; g.strokeStyle = g.fillStyle; g.stroke(); g.fillStyle = '#e8b848'; g.fillRect(480, 200, 320, 16); }
+    else { g.fillStyle = '#c8281e'; g.fillRect(560, 300, 14, 110); g.fillRect(706, 300, 14, 110); g.fillRect(540, 300, 200, 14); g.fillStyle = '#1a1614'; g.fillRect(528, 282, 224, 16);
+      [[420, 380], [860, 380], [330, 400], [960, 395]].forEach(([x, y]) => { g.fillStyle = night ? '#a88ab8' : '#ffc8d8'; g.beginPath(); g.arc(x, y, 38, 0, 7); g.arc(x + 30, y + 10, 30, 0, 7); g.arc(x - 28, y + 12, 28, 0, 7); g.fill(); }); }
+    if (k === 'bgShip') { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 600, 1280, 120); g.fillStyle = '#7a4a28'; g.fillRect(0, 640, 1280, 80); g.fillStyle = '#c89058'; for (let x = 0; x < 1280; x += 60) g.fillRect(x, 610, 10, 40); g.fillRect(0, 606, 1280, 8); }
+    return c.toDataURL('image/jpeg', .86);
+  }
+  ['bgSky', 'bgSkyAltar', 'bgSkyNight', 'bgShip'].forEach(k => { try { IMG[k] = skyScene(k); } catch (e) {} });
+  /* ---------- 天空の島の3D ---------- */
+  const SKY = { buf: {}, boss: null, parts: {}, intro: false, hitT: 0, fx: [], gone: false, piece: null };
+  function skyBuf(k) { if (SKY.buf[k]) return SKY.buf[k]; const s = atob(SKY_GLB[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return (SKY.buf[k] = u.buffer); }
+  function skyParse(k, cb) { if (!window.THREE || !THREE.GLTFLoader || !window.SKY_GLB) return cb(null); try { new THREE.GLTFLoader().parse(skyBuf(k).slice(0), '', g => cb(g.scene), e => { console.warn('sky glb', e); cb(null); }); } catch (e) { console.warn('sky glb', e); cb(null); } }
+  /* 駒の文字（縦書き） */
+  const KJT = {};
+  function kanjiTex(t, red) {
+    const k = t + (red ? 'r' : ''); if (KJT[k]) return KJT[k];
+    const c = document.createElement('canvas'), two = t.length > 1; c.width = 256; c.height = two ? 512 : 256; const g = c.getContext('2d');
+    g.fillStyle = red ? '#b01818' : '#1a0e06'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 220px "Yuji Syuku","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif';
+    [...t].forEach((ch, i) => g.fillText(ch, 128, 128 + i * 240));
+    const tx = new T.CanvasTexture(c); tx.anisotropy = 4; return (KJT[k] = tx);
+  }
+  function addKanji(root) {
+    const list = []; root.traverse(o => { if (o.isMesh && /^kanji_/.test(o.name)) list.push(o); });
+    list.forEach(o => {
+      const t = o.name.split('_')[1] || '王', bb = (o.geometry.boundingBox || (o.geometry.computeBoundingBox(), o.geometry.boundingBox)), w = bb.max.x - bb.min.x, h = bb.max.y - bb.min.y;
+      const disc = t === '帥', two = t.length > 1, pw = w * (disc ? .62 : .56), ph = disc ? pw : Math.min(h * .62, pw * (two ? 2 : 1.05));
+      const m = new T.Mesh(new T.PlaneGeometry(pw, ph), new T.MeshStandardMaterial({ map: kanjiTex(t, disc), transparent: true, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }));
+      m.position.set((bb.min.x + bb.max.x) / 2, disc ? (bb.min.y + bb.max.y) / 2 : bb.min.y + h * .46, bb.max.z + .012); o.add(m);
+    });
+  }
+  /* 動かない部品は材質ごとにまとめて、描く回数をへらす（頂点色もそのまま） */
+  function skyMerge(root, keep) {
+    root.updateMatrixWorld(true); const groups = new Map(), rm = [];
+    root.traverse(o => { if (!o.isMesh || !o.geometry.attributes.normal) return; for (let p = o; p; p = p.parent) if (keep(p)) return; let a = groups.get(o.material); if (!a) groups.set(o.material, a = []); a.push(o); rm.push(o); });
+    rm.forEach(o => o.parent && o.parent.remove(o));
+    const out = new T.Group();
+    groups.forEach((list, mat) => {
+      const vc = !!list[0].geometry.attributes.color; let n = 0;
+      const parts = list.map(o => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrixWorld); n += g.attributes.position.count; return g; });
+      const P3 = new Float32Array(n * 3), N3 = new Float32Array(n * 3), C3 = vc ? new Float32Array(n * 3) : null; let off = 0;
+      parts.forEach(g => { const c = g.attributes.position.count; P3.set(g.attributes.position.array, off * 3); N3.set(g.attributes.normal.array, off * 3);
+        if (C3) { const ca = g.attributes.color; if (ca) { const ar = ca.array, sz = ca.itemSize, dv = !ca.normalized ? 1 : ar instanceof Uint16Array ? 65535 : ar instanceof Uint8Array ? 255 : 1; for (let i = 0; i < c; i++) { C3[(off + i) * 3] = ar[i * sz] / dv; C3[(off + i) * 3 + 1] = ar[i * sz + 1] / dv; C3[(off + i) * 3 + 2] = ar[i * sz + 2] / dv; } } else C3.fill(1, off * 3, (off + c) * 3); }
+        off += c; g.dispose(); });
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P3, 3)); g.setAttribute('normal', new T.BufferAttribute(N3, 3)); if (C3) g.setAttribute('color', new T.BufferAttribute(C3, 3)); g.computeBoundingSphere();
+      const ms = new T.Mesh(g, mat); ms.castShadow = true; ms.receiveShadow = true; out.add(ms);
+    });
+    return out;
+  }
+  /* 島の形（Blender の式と同じ）：歩ける範囲の確認や滝の位置に使う */
+  const skyOutline = (a, R0, k) => R0 + 3.5 * Math.sin(3 * a + k) + 2.2 * Math.sin(7 * a + 2 * k) + 1.2 * Math.sin(13 * a + k * 3);
+  function skyCloudTex() { return SKY.cloudT || (SKY.cloudT = tex(256, 256, (g, w, h) => { for (let i = 0; i < 26; i++) { const x = 40 + Math.random() * 176, y = 70 + Math.random() * 110, r = 30 + Math.random() * 46, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } })); }
+  function skyGlowTex() { return SKY.glowT || (SKY.glowT = tex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); })); }
+  function skySprite(col, s, op) { const sp = new T.Sprite(new T.SpriteMaterial({ map: skyGlowTex(), color: col, transparent: true, opacity: op == null ? 1 : op, depthWrite: false, blending: T.AdditiveBlending })); sp.scale.setScalar(s); return sp; }
+
+  function buildSky() {
+    const won = !!(G.ep.f2 && G.ep.f2.done); SKY.boss = null; SKY.parts = {}; SKY.fx = []; SKY.gone = won; SKY.piece = null;
+    /* 空・光・霧（地面の板はなし。島が空に浮かぶ） */
+    sc.background = new T.Color('#7ab4f0'); sc.fog = new T.Fog(new T.Color('#cfe4ff'), 90, 330);
+    skyDome('#3a78d8', '#9ccaff', '#eaf4ff');
+    sc.add(new T.HemisphereLight(0xf4f8ff, 0x8a8070, .7));
+    const sun = new T.DirectionalLight(0xfff2dc, .9); sun.position.set(40, 70, 30); sun.castShadow = true; sun.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 80, bottom: -90, near: 1, far: 220 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -.0006; sc.add(sun); sc.add(sun.target);
+    /* 雲の海（下）と、まわりをただよう雲 */
+    const sea = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshBasicMaterial({ map: tex(512, 512, (g, w, h) => { g.fillStyle = '#eef6ff'; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { const x = Math.random() * w, y = Math.random() * h, r = 10 + Math.random() * 40, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(200,215,240,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); } }, 6, 6), fog: true }));
+    sea.rotation.x = -Math.PI / 2; sea.position.y = -70; sc.add(sea); anims.push((dt, t) => { sea.material.map.offset.x = t * .004; });
+    const clouds = []; for (let i = 0; i < 26; i++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: skyCloudTex(), transparent: true, opacity: .85, depthWrite: false, fog: true })); const a = i / 26 * Math.PI * 2 + Math.random() * .2, r = 90 + Math.random() * 90; sp.position.set(Math.cos(a) * r, -30 + Math.random() * 50, 10 + Math.sin(a) * r); sp.scale.set(40 + Math.random() * 40, 22 + Math.random() * 18, 1); sc.add(sp); clouds.push([sp, a, r, .01 + Math.random() * .02]); }
+    anims.push((dt, t) => clouds.forEach(c => { c[1] += c[3] * dt * .2; c[0].position.x = Math.cos(c[1]) * c[2]; c[0].position.z = 10 + Math.sin(c[1]) * c[2]; }));
+    /* 島（Blender の GLB）。読みこむまでの間も歩けるように、当たり判定は先に作る */
+    skyParse('island', root => {
+      if (!root || W.place !== 'sky') return;
+      addKanji(root);
+      const keepN = o => /^(globe|airship)$/.test(o.name) || /^kanji_/.test(o.name);
+      /* 当たり判定：木の幹・灯籠・像の台・ピン・柱・門 */
+      root.updateMatrixWorld(true); const box = new T.Box3();
+      root.traverse(o => { if (!o.isMesh) return; if (/^(trunk|toro.?a|ped\d+$|gpin$|colB|gateP$|bpin$|fbasin|dpost|rock)/.test(o.name)) { box.setFromObject(o); if (box.min.y > 2) return; const pad = /^rock/.test(o.name) ? -.2 : 0; solid(box.min.x - pad, box.min.z - pad, box.max.x + pad, box.max.z + pad); } });
+      const merged = skyMerge(root, keepN); sc.add(merged); sc.add(root);
+      root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      const globe = root.getObjectByName('globe'), ship = root.getObjectByName('airship');
+      if (globe) { globe.material = new T.MeshStandardMaterial({ map: tex(512, 256, (g, w, h) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) { g.fillStyle = (x + y) % 2 ? '#f0dcb4' : '#3a2a22'; g.fillRect(x * 32, y * 32, 32, 32); } g.strokeStyle = 'rgba(232,184,72,.9)'; g.lineWidth = 3; for (let x = 0; x <= 16; x++) { g.beginPath(); g.moveTo(x * 32, 0); g.lineTo(x * 32, h); g.stroke(); } }), roughness: .35, metalness: .1 }); anims.push((dt, t) => { globe.rotation.y = t * .25; }); }
+      if (ship) { const y0 = ship.position.y; anims.push((dt, t) => { ship.position.y = y0 + Math.sin(t * .8) * .25; ship.rotation.z = Math.sin(t * .6) * .02; }); ship.traverse(o => { if (o.isMesh && /^prop/.test(o.name)) anims.push((dt) => { o.rotation.x += dt * 6; }); }); }
+    });
+    /* 滝（島の東と西のはし）と、しぶき */
+    const wt = tex(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(180,225,255,0)'); gr.addColorStop(.2, 'rgba(200,235,255,.85)'); gr.addColorStop(.8, 'rgba(200,235,255,.85)'); gr.addColorStop(1, 'rgba(180,225,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(255,255,255,' + (.3 + Math.random() * .6) + ')'; g.fillRect(6 + Math.random() * 52, Math.random() * h, 2, 10 + Math.random() * 30); } }, 1, 3);
+    [[0, 1], [Math.PI, -1]].forEach(([a, s]) => { const r = skyOutline(a, 46, .4) * 1.1, x = Math.cos(a) * r * .985, z = 10 + Math.sin(a) * r * .88;
+      const wf = new T.Mesh(new T.PlaneGeometry(4.2, 60), new T.MeshBasicMaterial({ map: wt, transparent: true, depthWrite: false, side: T.DoubleSide, fog: true })); wf.position.set(x + s * .8, -30, z); wf.rotation.y = Math.PI / 2; sc.add(wf);
+      const pool = new T.Mesh(new T.CircleGeometry(2.4, 24), new T.MeshStandardMaterial({ color: 0x6ac0f0, roughness: .05, metalness: .2 })); pool.rotation.x = -Math.PI / 2; pool.position.set(x - s * 2, .03, z); sc.add(pool);
+      const mist = []; for (let i = 0; i < 6; i++) { const m = skySprite(0xffffff, 6, .35); m.position.set(x + s * 2, -55, z); sc.add(m); mist.push(m); }
+      anims.push((dt, t) => { wt.offset.y = -t * 1.4; mist.forEach((m, i) => { const u = (t * .3 + i / 6) % 1; m.position.y = -58 + u * 8; m.material.opacity = .35 * (1 - u); m.scale.setScalar(6 + u * 10); }); });
+      solid(x - s * 4.4 - 2.4, z - 2.4, x - s * 4.4 + 2.4 + 0, z + 2.4); });
+    /* 桜の花びら */
+    const pet = []; const pm = new T.MeshBasicMaterial({ color: 0xffc8dc, side: T.DoubleSide, transparent: true, opacity: .9 });
+    for (let i = 0; i < 90; i++) { const m = new T.Mesh(new T.PlaneGeometry(.12, .08), pm); m.position.set((Math.random() - .5) * 90, Math.random() * 10, 10 + (Math.random() - .5) * 80); sc.add(m); pet.push([m, Math.random() * 6]); }
+    anims.push((dt, t) => pet.forEach(p => { const m = p[0]; m.position.y -= dt * .6; m.position.x += Math.sin(t + p[1]) * dt * .6; m.rotation.x += dt * 2; m.rotation.y += dt * 1.3; if (m.position.y < 0) { m.position.y = 9 + Math.random() * 3; m.position.x = P.x + (Math.random() - .5) * 40; m.position.z = P.z + (Math.random() - .5) * 40; } }));
+    /* 祭壇の光の柱（守り神をたおしたあと） */
+    if (won) { const bm = new T.Mesh(new T.CylinderGeometry(1.4, 1.4, 60, 24, 1, true), new T.MeshBasicMaterial({ color: 0xffe8a0, transparent: true, opacity: .16, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending })); bm.position.set(0, 30, -60); sc.add(bm); SKY.piece = skyPiece7(); SKY.piece.position.set(0, 2.6, -60); sc.add(SKY.piece); anims.push((dt, t) => { if (SKY.piece) { SKY.piece.rotation.y = t * .8; SKY.piece.position.y = 2.6 + Math.sin(t * 1.3) * .2; } }); }
+    else skyBossLoad();
+    /* できごと */
+    acts.push({ x: 4.2, z: 61, r: 2.6, t: '🎈 飛行船（ほかの国へ）', go: departures });
+    acts.push({ x: 0, z: 44, r: 2.4, t: '⛩ 雲の上の鳥居', go: () => say('旅のノート', null, '雲の上に立つ、朱色の鳥居。日本の神社の入口にある門で、ここから先は特別な場所、というしるし。参道の両わきには、世界の遊びの像が並んでいる。') });
+    const ST = [[-4.6, 34, '☗ 将棋の王将の像', '日本の将棋。取った駒を自分の駒として使えるのは、世界でも将棋だけ。王将は「王さま」の駒。'], [4.6, 34, '♚ チェスのキングの像', '世界でいちばん遊ばれている盤のゲーム。インドのチャトランガが、ペルシャをへてヨーロッパに伝わった。'], [-4.6, 30, '帥 シャンチーの像', '中国の象棋（シャンチー）。駒は円く、真ん中に「楚河・漢界」という川がある。'], [4.6, 30, '● 碁石と碁笥の像', '黒と白の石で陣地をかこむ囲碁。ルールは簡単なのに、とても深い。'], [-4.6, 26, '🎲 タヴラのサイコロの像', 'トルコのタヴラ（バックギャモン）。サイコロの運と、作戦の両方がたいせつ。'], [4.6, 26, '🌰 オワレの盤の像', 'ガーナのオワレ。12のくぼみに種をまいていく、アフリカの「種まき遊び」。'], [-4.6, 22, '🎳 ボウリングのピンの像', '10本のピンを倒すボウリング。ニューヨークのレーンで、ストライクを出した！'], [4.6, 22, '🎯 ダーツの的の像', '20に区切られた的に矢を投げるダーツ。パブで生まれた、イギリスの遊び。']];
+    ST.forEach(([x, z, t, d]) => acts.push({ x, z, r: 1.9, t, go: () => say('旅のノート', null, d) }));
+    acts.push({ x: 0, z: 7.2, r: 5.4, t: '🌐 盤の地球儀', go: () => say('あかね', _img('sora'), 'この地球儀、マス目でできてる……！　世界じゅうが、ひとつの大きな盤なんですね') });
+    acts.push({ x: -21.8, z: 0, r: 2.8, t: '☗ 詰将棋の石盤（練習）', go: () => puzzlePractice('shogi') });
+    acts.push({ x: 21.8, z: 0, r: 2.8, t: '♞ 2手でチェックメイトの石盤（練習）', go: () => puzzlePractice('chess') });
+    acts.push({ x: 0, z: -11.5, r: 2.4, t: '🎳 レーンの橋', go: () => say('旅のノート', null, 'ボウリングのレーンが、そのまま橋になっている。雲の切れ間の向こうに、守り神の祭壇が見える。') });
+    acts.push({ x: 0, z: -49, r: 3.4, t: won ? '✨ はじまりの駒の祭壇' : '⛩ 盤の守り神の祭壇', go: () => skyAltar() });
+    /* 歩ける範囲 */
+    setRegions([[-2.6, 2.6, 47.5, 66.5], [-2.5, 2.5, 11, 49], [-9.2, 9.2, 18.5, 38], [-20, 20, -12, 18.5], [-24, 24, -1.8, 1.8], [-40.4, -21.6, -9.4, 9.4], [21.6, 40.4, -9.4, 9.4], [-1.9, 1.9, -47, -11], [-10.5, 10.5, -70, -47]]);
+    solid(-4.5, -4.5, 4.5, 4.5); /* 噴水 */
+    [[-7.9, -5.1, 20.5, 35.5], [5.1, 7.9, 20.5, 35.5]].forEach(([x0, x1, z0, z1]) => { for (let z = 22; z <= 34; z += 4) solid(x0, z - 1.5, x1, z + 1.5); });
+    if (!won) solid(-3.4, -63.4, 3.4, -56.6);
+    /* 将棋盤とチェス盤の上の大きな駒 */
+    [[4, 0], [3, 0], [5, 0], [4, 2], [2, 1], [4, 6], [6, 5], [3, 2], [7, 8], [5, 7]].forEach(([c, r]) => { const x = -31 + (4 - c) * 2, z = -9 + (r + .5) * 2; solid(x - .7, z - .35, x + .7, z + .35); });
+    [[4, 0], [0, 0], [3, 1], [6, 2], [5, 1], [6, 1], [6, 7], [7, 4], [3, 3], [2, 5]].forEach(([f, r]) => { const x = 31 - 8.8 + (f + .5) * 2.2, z = -8.8 + (r + .5) * 2.2; solid(x - .6, z - .6, x + .6, z + .6); });
+    [[-16, 12], [16, 12], [-14, -10], [14, -10], [-11, 40], [11, 40]].forEach(([x, z]) => solid(x - .6, z - .6, x + .6, z + .6));
+    P.x = 0; P.z = 61.5; P.ry = 0; P.yaw = 0; W.name = '天空の盤の島'; W.surf = 'stone'; W.amb = 'tokyo'; W.bgm = won ? 'fin_end' : 'fin_sky';
+    W.idle = []; W.walkers = 0;
+    if (SKY.intro) { SKY.intro = false; skyIntroCam(); }
+  }
+  /* はじまりの駒（七つのかけらがそろった姿） */
+  function skyPiece7() {
+    const g = new T.Group(), s = new T.Shape(); s.moveTo(-.45, -.6); s.lineTo(.45, -.6); s.lineTo(.36, .35); s.lineTo(0, .6); s.lineTo(-.36, .35); s.closePath();
+    const geo = new T.ExtrudeGeometry(s, { depth: .22, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 2 }); geo.translate(0, 0, -.11);
+    const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color: 0xf6d27a, emissive: 0xffb84a, emissiveIntensity: .55, roughness: .3, metalness: .6 })); g.add(m);
+    const f = new T.Mesh(new T.PlaneGeometry(.56, .9), new T.MeshBasicMaterial({ map: kanjiTex('王将'), transparent: true, depthWrite: false })); f.position.set(0, -.07, .16); g.add(f);
+    const b = f.clone(); b.rotation.y = Math.PI; b.position.z = -.16; g.add(b);
+    const gl = skySprite(0xffd890, 3.2, .7); g.add(gl); return g;
+  }
+  /* 盤の守り神：GLB を読み、部品ごとに動かす */
+  function skyBossLoad() {
+    skyParse('kami', root => {
+      if (!root || W.place !== 'sky' || SKY.gone) return;
+      addKanji(root); const g = new T.Group(); g.add(root); g.position.set(0, .3, -60); sc.add(g); SKY.boss = g;
+      root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); o.userData.e0 = o.material.emissive ? o.material.emissive.clone() : null; } });
+      const q = n => root.getObjectByName(n), P2 = SKY.parts = { body: q('k_body'), head: q('k_head'), armL: q('k_armL'), armR: q('k_armR'), halo: q('k_halo'), orbs: q('k_orbs'), aura: q('k_aura'), handR: q('k_handR'), handL: q('k_handL') };
+      Object.values(P2).forEach(o => { if (o) o.userData.r0 = o.rotation.clone(); });
+      const aura = skySprite(0xb080ff, 16, .35); aura.position.set(0, 6, -.5); g.add(aura); SKY.aura = aura;
+      const motes = []; for (let i = 0; i < 24; i++) { const m = skySprite(i % 2 ? 0xffe08a : 0x9ae0ff, .5, .9); g.add(m); motes.push([m, Math.random() * 6, 3 + Math.random() * 3]); }
+      anims.push((dt, t) => {
+        if (!SKY.boss) return; const B = SKY.boss, k = SKY.rage ? 1.6 : 1;
+        if (!SKY.dying) { B.position.y = .3 + Math.sin(t * 1.1) * .35; B.rotation.y = Math.sin(t * .35) * .12; }
+        if (P2.halo) P2.halo.rotation.z = t * .4 * k; if (P2.orbs) P2.orbs.rotation.y = t * .7 * k;
+        if (P2.armL) P2.armL.rotation.z = P2.armL.userData.r0.z + Math.sin(t * 1.3) * .08 - (SKY.cast || 0) * .3; if (P2.armR) P2.armR.rotation.z = P2.armR.userData.r0.z - Math.sin(t * 1.2 + 1) * .08 + (SKY.cast || 0) * .9;
+        if (P2.head) P2.head.rotation.y = Math.sin(t * .5) * .2;
+        aura.material.opacity = .25 + Math.sin(t * 2) * .08 + (SKY.cast || 0) * .3;
+        motes.forEach(m => { const a = t * .6 + m[1]; m[0].position.set(Math.cos(a) * m[2], 2 + ((t * .5 + m[1]) % 1) * 9, Math.sin(a) * m[2]); });
+        /* 攻撃を受けたとき：赤く光ってゆれる */
+        if (SKY.hitT > 0) { SKY.hitT -= dt; const h = Math.max(0, SKY.hitT) / .6; root.position.x = Math.sin(t * 60) * .25 * h; root.traverse(o => { if (o.isMesh && o.material.emissive && o.userData.e0) o.material.emissive.copy(o.userData.e0).lerp(new T.Color(0xff2020), h * .8); }); if (SKY.hitT <= 0) root.position.x = 0; }
+        if (SKY.cast > 0) SKY.cast = Math.max(0, SKY.cast - dt * .8);
+      });
+    });
+  }
+  /* 島に着いたときの空からの映像 */
+  function skyIntroCam() {
+    W.lock = true; const t0 = performance.now(), dur = 8200; const from = new T.Vector3(150, 46, 170), mid = new T.Vector3(40, 30, 110), to = new T.Vector3(0, 4.2, 68.5);
+    const cap = document.createElement('div'); cap.style.cssText = 'position:fixed;left:0;right:0;bottom:16%;text-align:center;z-index:60;color:#fff;font:600 28px var(--jp-display,serif);letter-spacing:.4em;text-shadow:0 2px 12px rgba(0,0,40,.6);opacity:0;transition:opacity 1.2s;pointer-events:none'; cap.innerHTML = '天空の盤の島<div style="font-size:14px;letter-spacing:.3em;margin-top:8px">THE SKY BOARD</div>'; document.body.appendChild(cap);
+    setTimeout(() => cap.style.opacity = 1, 900); setTimeout(() => cap.style.opacity = 0, 6200); setTimeout(() => cap.remove(), 7600);
+    W.camF = (dt) => { const u = Math.min(1, (performance.now() - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      const a = from.clone().lerp(mid, e), b = mid.clone().lerp(to, e); cam.position.copy(a.lerp(b, e)); cam.lookAt(0, 2 + (1 - e) * 4, 10 + e * 10);
+      if (u >= 1) { W.camF = null; W.lock = false; } };
+  }
+  /* ---------- 詰将棋の読み（元の詰将棋モードの心臓部）---------- */
+  const TSU = (function () {
+  const TOTAL = [0, 18, 4, 4, 4, 4, 2, 2];
+  const NAMES = {1:'歩',2:'香',3:'桂',4:'銀',5:'金',6:'角',7:'飛',8:'玉',9:'と',10:'成香',11:'成桂',12:'成銀',14:'馬',15:'龍'};
+  const ZEN = '０１２３４５６７８９', KAN = ['','一','二','三','四','五','六','七','八','九'];
+  // 問題 → 局面。prob = { b: {sq: 駒(先手+/後手-)}, h: [歩,香,桂,銀,金,角,飛] (攻方の持ち駒) }
+  function build(prob) {
+    const p = new Pos();
+    const cnt = [0, 0, 0, 0, 0, 0, 0, 0];
+    for (const k in prob.b) {
+      const pc = prob.b[k]; p.board[+k] = pc;
+      let t = Math.abs(pc); if (t > 8) t -= 8; if (t !== 8) cnt[t]++;
+    }
+    for (let t = 1; t <= 7; t++) { p.hand[0][t] = prob.h[t - 1] || 0; cnt[t] += p.hand[0][t]; }
+    for (let t = 1; t <= 7; t++) p.hand[1][t] = Math.max(0, TOTAL[t] - cnt[t]);
+    p.side = 0; recalc(p);
+    p.hk = [false, false];
+    for (let sq = 0; sq < 81; sq++) { if (p.board[sq] === 8) p.hk[0] = true; if (p.board[sq] === -8) p.hk[1] = true; }
+    return p;
+  }
+  function inCheck(p, s) { return p.hk[s] && isAttacked(p, p.ksq[s], s ^ 1); }
+  function legal(p) {
+    const buf = new Int32Array(700), n = gen(p, buf, false, true), s = p.side, out = [];
+    for (let i = 0; i < n; i++) {
+      const m = buf[i], cap = make(p, m);
+      let ok = !inCheck(p, s);
+      if (ok && (m & 127) === 81 && p.hk[s ^ 1] && isAttacked(p, p.ksq[s ^ 1], s) && !hasLegal(p)) ok = false; // 打ち歩詰め
+      unmake(p, m, cap);
+      if (ok) out.push(m);
+    }
+    return out;
+  }
+  function key(p) {
+    let s = p.side + '|';
+    for (let i = 0; i < 81; i++) s += String.fromCharCode(p.board[i] + 20);
+    for (let t = 1; t <= 7; t++) s += String.fromCharCode(48 + p.hand[0][t], 48 + p.hand[1][t]);
+    return s;
+  }
+  // 攻方の王手（合法手）
+  function checks(p) {
+    const s = p.side, out = [];
+    for (const m of legal(p)) {
+      const cap = make(p, m);
+      const ck = inCheck(p, s ^ 1);
+      unmake(p, m, cap);
+      if (ck) out.push(m);
+    }
+    return out;
+  }
+  const memo = new Map();
+  // 攻方番で、plies手以内(奇数)に詰ませられるか
+  function mates(p, plies) {
+    if (plies < 1) return false;
+    const k = key(p) + plies, c = memo.get(k);
+    if (c !== undefined) return c;
+    let res = false;
+    for (const m of checks(p)) {
+      const cap = make(p, m);
+      const rep = legal(p);
+      let ok;
+      if (rep.length === 0) ok = true;
+      else if (plies < 3) ok = false;
+      else {
+        ok = true;
+        for (const r of rep) {
+          const c2 = make(p, r);
+          const w = mates(p, plies - 2);
+          unmake(p, r, c2);
+          if (!w) { ok = false; break; }
+        }
+      }
+      unmake(p, m, cap);
+      if (ok) { res = true; break; }
+    }
+    memo.set(k, res);
+    return res;
+  }
+  // 最短の詰み手数(奇数)。max以内で詰まなければ 0
+  function mateLen(p, max) {
+    for (let n = 1; n <= max; n += 2) if (mates(p, n)) return n;
+    return 0;
+  }
+  // 攻方の「n手以内に詰む」初手の一覧
+  function winMoves(p, n) {
+    const out = [];
+    for (const m of checks(p)) {
+      const cap = make(p, m);
+      const rep = legal(p);
+      let ok = true;
+      if (rep.length === 0) ok = true;
+      else if (n < 3) ok = false;
+      else for (const r of rep) {
+        const c2 = make(p, r); const w = mates(p, n - 2); unmake(p, r, c2);
+        if (!w) { ok = false; break; }
+      }
+      unmake(p, m, cap);
+      if (ok) out.push(m);
+    }
+    return out;
+  }
+  // 受方の最善（最も長く粘る）応手。残り手数 n（攻方が詰ませる最大手数、攻方手番時）
+  function bestDefense(p, n) {
+    const rep = legal(p);
+    let best = rep[0], bl = -1;
+    for (const r of rep) {
+      const c = make(p, r);
+      const L = mateLen(p, Math.max(1, n - 2)) || 99;
+      unmake(p, r, c);
+      // 同じ長さなら 駒を取る手 > 合い駒（打つ手）> 玉の移動 の順に粘りとみなす…ではなく、先に見つかった方
+      if (L > bl) { bl = L; best = r; }
+    }
+    return best;
+  }
+  // 最善手順（変化手順）を作る
+  function pv(p0, n) {
+    const p = clonePos(p0); p.hk = p0.hk;
+    const line = [];
+    let left = n;
+    while (left >= 1) {
+      let first = null;
+      for (const m of winMoves(p, left)) { first = m; break; }
+      if (first === null) break;
+      // 最短で詰む手を優先
+      const wm = winMoves(p, left);
+      let bestM = wm[0], bl = 99;
+      for (const m of wm) {
+        const cap = make(p, m); const rep = legal(p);
+        let L = 1;
+        if (rep.length) { L = 99; const d = bestDefenseLen(p, left); L = d; }
+        unmake(p, m, cap);
+        if (L < bl) { bl = L; bestM = m; }
+      }
+      make(p, bestM); line.push(bestM);
+      const rep = legal(p);
+      if (!rep.length) break;
+      const r = bestDefense(p, left - 0);
+      make(p, r); line.push(r);
+      left -= 2;
+    }
+    return line;
+  }
+  function bestDefenseLen(p, left) {
+    // 受方手番 p：最も粘ったときの(以降の)詰み手数+1
+    const rep = legal(p); let worst = 0;
+    for (const r of rep) {
+      const c = make(p, r); const L = mateLen(p, Math.max(1, left - 2)) || 99; unmake(p, r, c);
+      if (L > worst) worst = L;
+    }
+    return worst + 1;
+  }
+  const sqText = sq => ZEN[9 - (sq % 9)] + KAN[Math.floor(sq / 9) + 1];
+  function moveText(p, m) { // 手を棋譜形式の文字列にする（p は指す前の局面）
+    const from = m & 127, to = (m >> 7) & 127, mark = p.side === 0 ? '▲' : '△';
+    if (from > 80) return mark + sqText(to) + NAMES[from - 80] + '打';
+    const t = Math.abs(p.board[from]), pr = (m >> 14) & 1;
+    const fr = (9 - (from % 9)) + '' + (Math.floor(from / 9) + 1);
+    return mark + sqText(to) + NAMES[t] + (pr ? '成' : '') + '(' + fr + ')';
+  }
+  return { build, legal, checks, mates, mateLen, winMoves, bestDefense, pv, key, inCheck, moveText, sqText, memo, TOTAL, NAMES };
+})();
+  const TSU_P1 = [{"n":1,"b":{"2":-8,"3":4},"h":[0,0,0,0,1,0,0],"sol":[1493]},{"n":1,"b":{"0":6,"1":-8},"h":[0,0,0,0,1,0,0],"sol":[1365]},{"n":1,"b":{"6":-8,"14":7},"h":[0,0,0,0,0,0,1],"sol":[727]},{"n":1,"b":{"6":-8,"23":4},"h":[0,0,0,0,1,0,0],"sol":[2005]},{"n":1,"b":{"0":-8,"28":2},"h":[0,0,0,0,1,0,0],"sol":[1365]},{"n":1,"b":{"6":6,"8":-8},"h":[0,0,0,0,1,0,0],"sol":[2133]},{"n":1,"b":{"5":-8,"22":15},"h":[0,0,0,0,1,0,0],"sol":[1877]},{"n":1,"b":{"1":-8,"19":5},"h":[0,0,0,0,1,0,0],"sol":[1365]},{"n":1,"b":{"0":-8,"12":7},"h":[0,0,0,1,0,0,0],"sol":[1236]},{"n":1,"b":{"4":-8,"11":15},"h":[0,0,0,0,0,0,1],"sol":[471]},{"n":1,"b":{"7":-8,"25":5},"h":[0,0,0,0,1,0,0],"sol":[2133]},{"n":1,"b":{"2":-8,"3":-7,"14":7},"h":[0,0,0,1,0,0,0],"sol":[1364]}];
+  const TSU_P3 = [{"n":3,"b":{"0":-8,"19":2},"h":[0,0,0,0,0,1,0],"sol":[2646,1152,17684]},{"n":3,"b":{"8":-8,"25":7},"h":[0,0,0,1,0,0,0],"sol":[2132,2184,19737]},{"n":3,"b":{"0":-8,"29":3},"h":[0,0,0,0,0,1,0],"sol":[2646,1152,17684]},{"n":3,"b":{"0":-8,"11":4},"h":[0,0,0,0,2,0,0],"sol":[213,1152,2517]},{"n":3,"b":{"9":-8,"20":7,"27":3},"h":[0,0,0,0,0,0,1],"sol":[1495,137,17675]},{"n":3,"b":{"1":-8,"9":-10,"11":2,"19":9},"h":[0,0,0,0,1,0,0],"sol":[16651,1,213]},{"n":3,"b":{"0":-8,"9":-7,"11":5,"18":5},"h":[0,0,0,1,0,0,0],"sol":[1364,1289,1291]},{"n":3,"b":{"4":-8,"5":4,"14":-9,"21":4},"h":[0,0,1,0,0,0,1],"sol":[3027,388,599]},{"n":3,"b":{"7":15,"13":-3,"22":-8,"34":15},"h":[0,0,0,0,2,0,0],"sol":[4053,1558,2773]},{"n":3,"b":{"7":-8,"17":-1,"24":-4,"25":4},"h":[0,0,0,1,1,0,0],"sol":[2004,1031,981]},{"n":3,"b":{"4":-8,"10":15,"15":-11,"22":4,"23":-6},"h":[0,0,0,1,0,0,0],"sol":[1748,1687,1674]},{"n":3,"b":{"3":-8,"4":-5,"11":-1,"19":3,"22":4,"42":14},"h":[0,1,0,0,0,0,0],"sol":[1618,1540,17942]}];
+  /* チェス：2手でチェックメイト（白の番。初手は1つだけ・王手でも駒取りでもない静かな手）*/
+  const MATE2 = [{"b":[[23,-6],[54,6],[61,5],[98,3]],"key":"d5d6"},{"b":[[21,6],[24,-6],[57,4],[73,-1],[82,4]],"key":"b2b7"},{"b":[[41,-6],[68,4],[73,6],[98,4]],"key":"h4b4"},{"b":[[21,-6],[53,6],[55,4],[73,2],[83,-1],[97,2]],"key":"c5b6"},{"b":[[25,-6],[58,-1],[78,5],[81,4],[91,6]],"key":"a2a7"},{"b":[[26,-6],[46,1],[51,1],[54,6],[66,5]],"key":"f4c7"},{"b":[[21,-4],[23,-6],[61,-1],[76,6],[77,5],[95,4]],"key":"e1e7"},{"b":[[23,-6],[66,3],[67,6],[88,-1],[95,5]],"key":"e1e7"},{"b":[[31,-6],[64,4],[71,-3],[81,4],[86,6]],"key":"d4b4"},{"b":[[47,-6],[53,5],[66,6],[72,4]],"key":"b3b7"},{"b":[[28,-6],[31,3],[35,6],[57,4],[67,1],[71,-1]],"key":"e7f7"},{"b":[[22,-6],[48,4],[51,6],[84,4]],"key":"a5b6"}];
+  /* =====================================================================
+     攻撃のパズル：詰将棋・2手でチェックメイト（盤の画面）
+     ===================================================================== */
+  const PZK = { 1: '歩', 2: '香', 3: '桂', 4: '銀', 5: '金', 6: '角', 7: '飛', 8: '玉', 9: 'と', 10: '杏', 11: '圭', 12: '全', 14: '馬', 15: '龍' };
+  const PZUSED = { s1: [], s3: [], c: [] };
+  function pzPick(list, key) { const u = PZUSED[key]; if (u.length >= list.length) u.length = 0; let i; do { i = (Math.random() * list.length) | 0; } while (u.indexOf(i) >= 0); u.push(i); return i; }
+  function pzCss() {
+    if ($('pzCss')) return; const s = document.createElement('style'); s.id = 'pzCss';
+    s.textContent = `#wgPz{position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;background:rgba(6,8,24,.55);backdrop-filter:blur(2px)}
+#wgPz .pw{background:linear-gradient(180deg,#1c2246,#10142c);border:1px solid #6a7ad8;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.6);padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;max-height:96vh;max-width:98vw}
+#wgPz .ph{display:flex;align-items:center;gap:10px;width:100%;color:#fff}#wgPz .ph b{font:700 18px var(--jp-display,serif);color:#ffd98a}#wgPz .ph small{color:#aab3d0;font-size:12px}
+#wgPz canvas{background:#2a1a10;border-radius:8px;touch-action:none;max-width:94vw}
+#wgPz .pm{min-height:22px;color:#e8f0ff;font-size:14px;text-align:center}#wgPz .pm.ng{color:#ff8a8a}#wgPz .pm.ok{color:#8affb0}
+#wgPz .pb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#wgPz button{font:600 14px var(--jp-ui,sans-serif);padding:8px 14px;border-radius:10px;border:1px solid #6a7ad8;background:#2a3266;color:#fff;cursor:pointer}#wgPz button.p{background:linear-gradient(180deg,#ffd24a,#e8a020);color:#2a1a00;border-color:#ffe08a}
+#wgPz .promo{position:absolute;display:flex;gap:8px;background:#10142c;border:1px solid #ffd98a;border-radius:12px;padding:10px}
+#wgFB{position:fixed;inset:0;z-index:9400;pointer-events:none;font-family:var(--jp-ui,sans-serif)}
+#wgFB .fbT{position:absolute;left:50%;top:58px;transform:translateX(-50%);width:min(560px,92vw);background:rgba(10,8,30,.72);border:1px solid #9a7ad8;border-radius:14px;padding:8px 12px;color:#fff}
+#wgFB .fbBar{height:14px;border-radius:7px;background:#2a2040;overflow:hidden;margin-top:4px;border:1px solid rgba(255,255,255,.2)}#wgFB .fbBar i{display:block;height:100%;transition:width .6s}
+#wgFB .fbMe{position:absolute;left:12px;bottom:14px;width:min(300px,44vw);background:rgba(10,20,40,.78);border:1px solid #6ac0ff;border-radius:14px;padding:8px 12px;color:#fff;display:flex;gap:10px;align-items:center}
+#wgFB .fbMe img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #8ad0ff;background:#2a3a5a}
+#wgFB .cmd{position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;gap:7px;pointer-events:auto;width:min(330px,52vw)}
+#wgFB .cmd button{font:700 15px var(--jp-ui,sans-serif);padding:11px 12px;border-radius:12px;border:1px solid #ffd98a;background:linear-gradient(180deg,rgba(60,40,110,.95),rgba(30,20,70,.95));color:#fff;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#wgFB .cmd button small{display:block;font-weight:400;font-size:11.5px;color:#d8c8ff;margin-top:2px}#wgFB .cmd button:disabled{opacity:.4}
+#wgFB .msg{position:absolute;left:50%;top:136px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:8px 18px;border-radius:20px;font-size:15px;white-space:nowrap;opacity:0;transition:opacity .3s}
+#wgFB .dmg{position:absolute;font:900 44px var(--jp-display,serif);color:#ffd24a;text-shadow:0 3px 0 #6a2a00,0 0 18px rgba(255,160,40,.8);animation:fbUp 1.2s ease-out forwards}
+#wgFB .dmg.me{color:#ff6a6a;text-shadow:0 3px 0 #4a0000,0 0 18px rgba(255,40,40,.8)}
+#wgFB .red{position:absolute;inset:0;box-shadow:inset 0 0 160px rgba(255,0,0,.75);opacity:0;transition:opacity .15s}
+#wgFB .flash{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .25s}
+@keyframes fbUp{0%{transform:translate(-50%,0) scale(.6);opacity:0}15%{transform:translate(-50%,-10px) scale(1.15);opacity:1}100%{transform:translate(-50%,-80px) scale(1);opacity:0}}
+#wgFB .sub{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:rgba(6,8,24,.5)}#wgFB .sub .bx{background:#1c2246;border:1px solid #ffd98a;border-radius:14px;padding:16px;color:#fff;text-align:center;min-width:280px}
+#wgFB .sub button{display:block;width:100%;margin-top:8px;font:700 15px var(--jp-ui,sans-serif);padding:10px;border-radius:10px;border:1px solid #6a7ad8;background:#2a3266;color:#fff;cursor:pointer}`;
+    document.head.appendChild(s);
+  }
+  /* ---- 将棋の盤を描く ---- */
+  function pzPiece(g, cx, cy, sz, code, gote, dim) {
+    const pr = code > 8, t = PZK[code] || '?', w = sz * (code === 8 ? .84 : code === 1 || code === 9 ? .72 : .78), h = sz * (code === 8 ? .9 : code === 1 || code === 9 ? .8 : .86);
+    g.save(); g.translate(cx, cy); if (gote) g.rotate(Math.PI); g.globalAlpha = dim ? .45 : 1;
+    g.beginPath(); g.moveTo(-w / 2, h / 2); g.lineTo(w / 2, h / 2); g.lineTo(w * .4, -h * .26); g.lineTo(0, -h / 2); g.lineTo(-w * .4, -h * .26); g.closePath();
+    const gr = g.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, '#f8dca0'); gr.addColorStop(1, '#d8a860'); g.fillStyle = gr; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 6; g.shadowOffsetY = 3; g.fill(); g.shadowBlur = 0; g.shadowOffsetY = 0;
+    g.lineWidth = 2; g.strokeStyle = '#7a4a1a'; g.stroke();
+    g.fillStyle = pr ? '#c01a1a' : '#1a0e06'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 ' + (sz * .52 | 0) + 'px "Yuji Syuku","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif'; g.fillText(t, 0, h * .06);
+    g.restore();
+  }
+  const SBX = 45, SBY = 120, SC = 90;
+  function shogiDraw(g, R) {
+    const p = R.pos, W2 = 900, H2 = 1100; g.clearRect(0, 0, W2, H2); woodFill(g, 0, 0, W2, H2, '#5a3418', 5);
+    g.fillStyle = 'rgba(255,240,210,.9)'; g.font = '600 26px "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('△ 守り神の持ち駒：のこりの駒すべて（合い駒に使う）', 40, 58);
+    g.fillStyle = '#e8c070'; g.fillRect(SBX - 6, SBY - 6, SC * 9 + 12, SC * 9 + 12); woodFill(g, SBX, SBY, SC * 9, SC * 9, '#ecc676', 9);
+    g.strokeStyle = '#2a1608'; g.lineWidth = 2; for (let i = 0; i <= 9; i++) { g.beginPath(); g.moveTo(SBX + i * SC, SBY); g.lineTo(SBX + i * SC, SBY + SC * 9); g.stroke(); g.beginPath(); g.moveTo(SBX, SBY + i * SC); g.lineTo(SBX + SC * 9, SBY + i * SC); g.stroke(); }
+    [[3, 3], [3, 6], [6, 3], [6, 6]].forEach(([a, b]) => { g.fillStyle = '#2a1608'; g.beginPath(); g.arc(SBX + a * SC, SBY + b * SC, 5, 0, 7); g.fill(); });
+    g.fillStyle = 'rgba(255,240,210,.85)'; g.font = '600 20px serif'; g.textAlign = 'center'; for (let i = 0; i < 9; i++) { g.fillText('９８７６５４３２１'[i], SBX + i * SC + SC / 2, SBY - 22); g.fillText('一二三四五六七八九'[i], SBX + SC * 9 + 24, SBY + i * SC + SC / 2); }
+    const xy = sq => [SBX + (sq % 9) * SC, SBY + ((sq / 9) | 0) * SC];
+    if (R.last) [R.last.from, R.last.to].forEach(q => { if (q == null || q > 80) return; const [x, y] = xy(q); g.fillStyle = 'rgba(255,200,40,.35)'; g.fillRect(x + 1, y + 1, SC - 2, SC - 2); });
+    if (R.hint) { [[R.hint.from, 'rgba(80,220,120,.5)'], [R.hint.to, 'rgba(80,220,120,.75)']].forEach(([q, c]) => { if (q == null || q > 80) return; const [x, y] = xy(q); g.fillStyle = c; g.fillRect(x + 1, y + 1, SC - 2, SC - 2); }); }
+    if (R.sel && R.sel.from != null) { const [x, y] = xy(R.sel.from); g.fillStyle = 'rgba(80,200,255,.5)'; g.fillRect(x + 1, y + 1, SC - 2, SC - 2); }
+    if (TSU.inCheck(p, 1)) { const [x, y] = xy(p.ksq[1]); const gr = g.createRadialGradient(x + SC / 2, y + SC / 2, 4, x + SC / 2, y + SC / 2, SC * .7); gr.addColorStop(0, 'rgba(255,40,30,.8)'); gr.addColorStop(1, 'rgba(255,40,30,0)'); g.fillStyle = gr; g.fillRect(x - 20, y - 20, SC + 40, SC + 40); }
+    for (let sq = 0; sq < 81; sq++) { const v = p.board[sq]; if (!v) continue; const [x, y] = xy(sq); pzPiece(g, x + SC / 2, y + SC / 2 + 2, SC, Math.abs(v), v < 0); }
+    (R.dests || []).forEach(([q, cap]) => { const [x, y] = xy(q); g.fillStyle = cap ? 'rgba(255,80,60,.55)' : 'rgba(40,160,255,.6)'; g.beginPath(); g.arc(x + SC / 2, y + SC / 2, cap ? SC * .42 : SC * .16, 0, 7); cap ? (g.lineWidth = 6, g.strokeStyle = 'rgba(255,80,60,.8)', g.stroke()) : g.fill(); });
+    /* 自分の持ち駒 */
+    g.fillStyle = 'rgba(255,240,210,.9)'; g.font = '600 26px "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif'; g.textAlign = 'left'; g.fillText('▲ あなたの持ち駒', 40, 975);
+    R.handBoxes = []; let hx = 40; for (let t = 7; t >= 1; t--) { const n = p.hand[0][t]; if (!n) continue; const sel = R.sel && R.sel.drop === t; if (sel) { g.fillStyle = 'rgba(80,200,255,.5)'; g.fillRect(hx, 995, 96, 96); } pzPiece(g, hx + 48, 1045, 86, t, false); if (n > 1) { g.fillStyle = '#fff'; g.font = '700 24px sans-serif'; g.fillText('×' + n, hx + 70, 1080); } R.handBoxes.push([hx, 995, 96, 96, t]); hx += 110; }
+    if (!R.handBoxes.length) { g.fillStyle = 'rgba(255,240,210,.5)'; g.font = '22px sans-serif'; g.fillText('なし', 260, 975); }
+  }
+  /* ---- 盤の画面（将棋・チェス共通）。返り値：Promise<{ok}|{cancel}|{dead}> ---- */
+  function openPuzzle(kind, o) {
+    pzCss(); o = o || {};
+    return new Promise(done => {
+      const isS = kind === 'shogi', n = o.n || 1, CW = 900, CH2 = isS ? 1100 : 900;
+      let pi, prob; if (isS) { const L = n === 1 ? TSU_P1 : TSU_P3; pi = o.idx != null ? o.idx : pzPick(L, 's' + n); prob = L[pi]; } else { pi = o.idx != null ? o.idx : pzPick(MATE2, 'c'); prob = MATE2[pi]; }
+      const title = isS ? '詰将棋　' + n + '手詰' : '2手でチェックメイト';
+      const sub = isS ? 'あなた（▲）の王手の連続で、' + n + '手で玉を詰ませよう。駒を選ぶと、王手になるマスだけが光ります。' : 'あなたは白。白→黒→白の2手で、黒のキングをチェックメイトしよう（1手目は王手じゃなくてもOK）。';
+      const el = mk('wgPz', '', '<div class="pw"><div class="ph"><div style="flex:1"><b>' + (o.label || title) + '</b><br><small>' + sub + '</small></div></div><canvas id="pzC" width="' + CW + '" height="' + CH2 + '"></canvas><div class="pm" id="pzM"></div><div class="pb">' + (o.hint !== false ? '<button id="pzH">💡 ヒント' + (o.hintCost ? '（体力 −' + o.hintCost + '）' : '') + '</button>' : '') + '<button id="pzR">↺ 最初から</button>' + (o.practice ? '<button id="pzN">次の問題</button>' : '') + '<button id="pzX">' + (o.practice ? 'とじる' : 'ほかの攻撃にする') + '</button></div></div>');
+      el.hidden = false; const cv = $('pzC'), g = cv.getContext('2d'), msg = (t, c) => { const m = $('pzM'); if (m) { m.textContent = t; m.className = 'pm' + (c ? ' ' + c : ''); } };
+      const fit = () => { const s = Math.min(window.innerWidth * .92 / CW, (window.innerHeight - 190) / CH2); cv.style.width = (CW * s) + 'px'; cv.style.height = (CH2 * s) + 'px'; }; fit(); window.addEventListener('resize', fit);
+      let R = {}, busy = false, fin = false;
+      const close = r => { if (fin) return; fin = true; window.removeEventListener('resize', fit); el.remove(); done(r); };
+      /* ---- 将棋 ---- */
+      function sReset() { TSU.memo.clear(); R = { pos: TSU.build(prob), rem: n, sel: null, dests: [], last: null, hint: null }; busy = false; sDraw(); }
+      const sDraw = () => shogiDraw(g, R);
+      function sMove(m) {
+        busy = true; R.sel = null; R.dests = []; R.hint = null; const ok = TSU.winMoves(R.pos, R.rem).indexOf(m) >= 0;
+        const from = m & 127, to = (m >> 7) & 127; make(R.pos, m); R.last = { from, to }; sDraw(); try { SFX.piece(); } catch (e) {}
+        if (!ok) { msg('その手では詰みません……！', 'ng'); const alive = o.onMiss ? o.onMiss() : true; setTimeout(() => { if (!alive) return close({ dead: true }); sReset(); msg('もう一度。王手の連続で詰ませよう'); }, 1300); return; }
+        if (!TSU.legal(R.pos).length) { msg('詰み！　お見事！', 'ok'); try { MGA.power(); } catch (e) {} setTimeout(() => close({ ok: true }), 1100); return; }
+        msg('守り神が逃げる……'); setTimeout(() => { const r = TSU.bestDefense(R.pos, R.rem); const f2 = r & 127, t2 = (r >> 7) & 127; make(R.pos, r); R.last = { from: f2 > 80 ? null : f2, to: t2 }; R.rem -= 2; busy = false; sDraw(); try { SFX.piece(); } catch (e) {} msg('つづけて王手！（のこり ' + R.rem + ' 手）'); }, 700);
+      }
+      function sClick(x, y) {
+        if (busy) return; const p = R.pos, cks = TSU.checks(p);
+        for (const [hx, hy, hw, hh, t] of (R.handBoxes || [])) if (x >= hx && x < hx + hw && y >= hy && y < hy + hh) { R.sel = { drop: t }; R.dests = cks.filter(m => (m & 127) === 80 + t).map(m => [(m >> 7) & 127, false]); if (!R.dests.length) msg('その駒を打っても王手になりません'); sDraw(); return; }
+        const c = Math.floor((x - SBX) / SC), r = Math.floor((y - SBY) / SC); if (c < 0 || c > 8 || r < 0 || r > 8) { R.sel = null; R.dests = []; sDraw(); return; } const sq = r * 9 + c;
+        if (R.sel) { const ms = cks.filter(m => (R.sel.drop ? (m & 127) === 80 + R.sel.drop : (m & 127) === R.sel.from) && ((m >> 7) & 127) === sq);
+          if (ms.length === 1) return sMove(ms[0]);
+          if (ms.length === 2) { const pm = document.createElement('div'); pm.className = 'promo'; pm.innerHTML = '<button class="p">成る</button><button>成らない</button>'; const rc = cv.getBoundingClientRect(); pm.style.left = (rc.left + rc.width / 2 - 80) + 'px'; pm.style.top = (rc.top + rc.height * .4) + 'px'; pm.style.position = 'fixed'; document.body.appendChild(pm);
+            const pick = pr => { pm.remove(); sMove(ms.find(m => ((m >> 14) & 1) === pr)); }; pm.children[0].onclick = () => pick(1); pm.children[1].onclick = () => pick(0); return; } }
+        if (p.board[sq] > 0) { R.sel = { from: sq }; R.dests = cks.filter(m => (m & 127) === sq).map(m => [(m >> 7) & 127, p.board[(m >> 7) & 127] !== 0]); if (!R.dests.length) msg('その駒では王手をかけられません'); else msg(''); }
+        else { R.sel = null; R.dests = []; }
+        sDraw();
+      }
+      function sHint() { const w = TSU.winMoves(R.pos, R.rem); if (!w.length) return; const m = w[0], f = m & 127; R.hint = { from: f > 80 ? null : f, to: (m >> 7) & 127 }; msg(f > 80 ? 'ヒント：持ち駒の「' + PZK[f - 80] + '」を、光るマスに打つ' : 'ヒント：光っている駒を、光るマスへ'); sDraw(); }
+      /* ---- チェス ---- */
+      const C = GE.chess, cmk = () => { const b = new Array(120).fill(7); for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) b[21 + f + (7 - r) * 10] = 0; prob.b.forEach(([q, v]) => b[q] = v); return { b, turn: 0, cr: 0, ep: 0, ply: 0, lostQ: [0, 0], last: null }; };
+      const isMate = s => !C.moves(s).length && C.check(s), m1 = s => C.moves(s).filter(m => isMate(C.apply(s, m)));
+      function cReset() { R = { s: cmk(), stage: 0, ui: { sel: null, hints: [], legal: [], flip: false, anim: null } }; busy = false; R.ui.legal = C.moves(R.s); cDraw(); }
+      const cDraw = () => { C.draw(g, R.s, R.ui); if (R.hint) { const xy = q => [54 + ((q % 10) - 1) * 99, 54 + (((q / 10) | 0) - 2) * 99]; [R.hint.f, R.hint.t].forEach((q, i) => { const [x, y] = xy(q); g.fillStyle = i ? 'rgba(80,220,120,.6)' : 'rgba(80,220,120,.4)'; g.fillRect(x, y, 99, 99); }); } };
+      function cMove(m) {
+        busy = true; R.hint = null; R.s = C.apply(R.s, m); R.ui.sel = null; R.ui.hints = []; cDraw(); try { SFX.piece(); } catch (e) {}
+        if (R.stage === 0) { const rs = C.moves(R.s); const good = rs.length && rs.every(r => m1(C.apply(R.s, r)).length);
+          if (!good) { msg('その手では、2手で詰ませられません……！', 'ng'); const alive = o.onMiss ? o.onMiss() : true; setTimeout(() => { if (!alive) return close({ dead: true }); cReset(); msg('もう一度。どの手なら、黒がどう逃げても次で詰む？'); }, 1400); return; }
+          msg('黒が受ける……'); setTimeout(() => { let best = rs[0], bn = 99; rs.forEach(r => { const k = m1(C.apply(R.s, r)).length; if (k < bn) { bn = k; best = r; } }); R.s = C.apply(R.s, best); R.stage = 1; R.ui.legal = C.moves(R.s); busy = false; cDraw(); try { SFX.piece(); } catch (e) {} msg('さあ、チェックメイト！'); }, 700); return; }
+        if (isMate(R.s)) { msg('チェックメイト！　お見事！', 'ok'); try { MGA.power(); } catch (e) {} setTimeout(() => close({ ok: true }), 1100); return; }
+        msg('チェックメイトになっていません……！', 'ng'); const alive = o.onMiss ? o.onMiss() : true; setTimeout(() => { if (!alive) return close({ dead: true }); cReset(); msg('もう一度、1手目から'); }, 1400);
+      }
+      function cClick(x, y) { if (busy) return; const r = C.click(R.s, R.ui, x, y); if (r.move) return cMove(r.move); R.ui.sel = r.sel; R.ui.hints = r.sel ? R.ui.legal.filter(m => m.f === r.sel) : []; cDraw(); }
+      function cHint() { let m; if (R.stage === 0) { const k = prob.key, fl = 'abcdefgh', q = s => 21 + fl.indexOf(s[0]) + (7 - (+s[1] - 1)) * 10; m = { f: q(k.slice(0, 2)), t: q(k.slice(2, 4)) }; } else { const w = m1(R.s)[0]; if (w) m = { f: w.f, t: w.t }; } if (m) { R.hint = m; msg('ヒント：光っている駒を、光るマスへ'); cDraw(); } }
+      /* ---- 入力 ---- */
+      const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * CW, (e.clientY - r.top) / r.height * CH2]; };
+      cv.addEventListener('pointerdown', e => { e.preventDefault(); const [x, y] = pos(e); isS ? sClick(x, y) : cClick(x, y); });
+      $('pzR').onclick = () => { if (busy) return; isS ? sReset() : cReset(); msg(''); };
+      $('pzX').onclick = () => close({ cancel: true });
+      if ($('pzH')) $('pzH').onclick = () => { if (busy) return; if (o.hintCost && o.onHint && !o.onHint()) return; isS ? sHint() : cHint(); };
+      if ($('pzN')) $('pzN').onclick = () => { close({ next: true }); };
+      isS ? sReset() : cReset(); msg(isS ? '駒を選んでください' : '白の駒を選んでください');
+      el.__pz = { solve: () => { /* テスト用：正解を自動で指す */ if (isS) { const step = () => { if (fin) return; if (busy) return setTimeout(step, 200); const w = TSU.winMoves(R.pos, R.rem); if (w.length) { sMove(w[0]); setTimeout(step, 900); } }; step(); } else { cHint(); const h = R.hint; const ms = C.moves(R.s).filter(m => m.f === h.f && m.t === h.t); cMove(ms[0]); const two = () => { if (fin) return; if (busy) return setTimeout(two, 200); cHint(); const h2 = R.hint, mm = C.moves(R.s).filter(m => m.f === h2.f && m.t === h2.t); cMove(mm.find(m => !m.p || m.p === 5)); }; setTimeout(two, 900); } }, miss: () => { if (isS) { const cks = TSU.checks(R.pos), w = TSU.winMoves(R.pos, R.rem), bad = cks.find(m => w.indexOf(m) < 0); if (bad) sMove(bad); } else { const bad = C.moves(R.s).find(m => { const s2 = C.apply(R.s, m), rs = C.moves(s2); return !(rs.length && rs.every(r => m1(C.apply(s2, r)).length)); }); cMove(bad); } } };
+      window.__PZ = el.__pz;
+    });
+  }
+  /* 練習（島の石盤）：何問でも */
+  async function puzzlePractice(kind) {
+    W.lock = true; let n = 1;
+    if (kind === 'shogi') { const v = await say('あかね', _img('sora'), '詰将棋の練習ですね。何手詰めにしますか？', [{ t: '1手詰め', v: 1, p: 1 }, { t: '3手詰め', v: 3 }, { t: 'やめる', v: 0 }]); if (!v) { W.lock = false; return; } n = v; }
+    for (;;) { const r = await openPuzzle(kind, { n, practice: 1, label: kind === 'shogi' ? '詰将棋の石盤（' + n + '手詰）' : '2手でチェックメイトの石盤' }); if (!r.next && !r.ok) break; if (r.ok) toast('✨ 正解！　次の問題へ'); }
+    W.lock = false;
+  }
+  /* =====================================================================
+     盤の守り神との決戦（ボス戦）
+     攻撃：詰将棋・2手でチェックメイト・ボウリング（2投）。守り神は毎ターン攻撃してくる。まちがえても体力がへる
+     ===================================================================== */
+  const FB_MAX = { boss: 600, me: 100 };
+  const FB_DMG = { s1: 80, s3: 130, c: 130 };
+  function bossBattle(o) {
+    o = o || {}; pzCss();
+    return new Promise(done => {
+      const go = () => {
+        const S = { boss: FB_MAX.boss, me: FB_MAX.me, turn: 0, cheer: 1, busy: false, end: false, said50: false, said25: false };
+        SKY.rage = false; SKY.cast = 0;
+        W.lock = true; P.x = 0; P.z = -45.5; P.yaw = 0; P.ry = 0; try { hide('wgGoal'); } catch (e) {}
+        const wa = $('wgAct'); if (wa) wa.style.visibility = 'hidden';
+        let ct = 0; W.camF = (dt) => { ct += dt; const a = Math.sin(ct * .15) * .35, sh = S.shake > 0 ? (S.shake -= dt, (Math.random() - .5) * .5 * S.shake) : 0; cam.position.set(Math.sin(a) * 11 + sh, 4.2 + Math.sin(ct * .3) * .3, -38 + Math.cos(a) * 2); cam.lookAt(0, 5.6, -60); };
+        MUS.play('fin_boss');
+        const el = mk('wgFB', '', '<div class="red" id="fbRed"></div><div class="flash" id="fbFl"></div><div class="fbT"><div style="display:flex;justify-content:space-between"><b style="font:700 17px var(--jp-display,serif);color:#e8d0ff">盤の守り神</b><span id="fbBH"></span></div><div class="fbBar"><i id="fbBB" style="width:100%;background:linear-gradient(90deg,#b060ff,#ff60c0)"></i></div></div>' +
+          '<div class="msg" id="fbM"></div><div class="fbMe"><img src="' + _img('hero') + '" alt=""><div style="flex:1"><div style="display:flex;justify-content:space-between"><b>' + myName() + '</b><span id="fbMH"></span></div><div class="fbBar"><i id="fbMB" style="width:100%;background:linear-gradient(90deg,#3ae08a,#a8ff6a)"></i></div></div></div><div class="cmd" id="fbC"></div>');
+        el.hidden = false;
+        const upd = () => { $('fbBH').textContent = Math.max(0, S.boss) + ' / ' + FB_MAX.boss; $('fbBB').style.width = Math.max(0, S.boss / FB_MAX.boss * 100) + '%'; $('fbMH').textContent = Math.max(0, S.me) + ' / ' + FB_MAX.me; const r = S.me / FB_MAX.me; $('fbMB').style.width = Math.max(0, r * 100) + '%'; $('fbMB').style.background = r > .5 ? 'linear-gradient(90deg,#3ae08a,#a8ff6a)' : r > .25 ? 'linear-gradient(90deg,#f0c020,#ffe06a)' : 'linear-gradient(90deg,#ff3a3a,#ff8a6a)'; };
+        const msg = (t, ms) => { const m = $('fbM'); m.textContent = t; m.style.opacity = 1; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = 0, ms || 2200); };
+        const pop = (txt, me) => { const d = document.createElement('div'); d.className = 'dmg' + (me ? ' me' : ''); d.textContent = txt; d.style.left = me ? '150px' : '50%'; d.style.top = me ? (window.innerHeight - 170) + 'px' : '34%'; el.appendChild(d); setTimeout(() => d.remove(), 1300); };
+        const wait = ms => new Promise(r => setTimeout(r, ms));
+        const talk = (t) => new Promise(r => { const b = document.createElement('div'); b.className = 'sub'; b.innerHTML = '<div class="bx" style="max-width:520px;text-align:left;display:flex;gap:12px;align-items:center"><img src="' + _img('kamiP') + '" style="width:70px;height:94px;object-fit:cover;border-radius:10px"><div><b style="color:#e8d0ff">盤の守り神</b><div style="margin-top:6px;line-height:1.7">' + t + '</div><div style="text-align:right;color:#aab3d0;font-size:12px;margin-top:4px">▼ タップ</div></div></div>'; b.onclick = () => { b.remove(); r(); }; el.appendChild(b); });
+        const cheerTalk = (t) => new Promise(r => { const b = document.createElement('div'); b.className = 'sub'; b.innerHTML = '<div class="bx" style="max-width:520px;text-align:left;display:flex;gap:12px;align-items:center"><img src="' + _img('sora') + '" style="width:70px;height:94px;object-fit:cover;object-position:top;border-radius:10px"><div><b style="color:#8ad0ff">あかね</b><div style="margin-top:6px;line-height:1.7">' + t + '</div><div style="text-align:right;color:#aab3d0;font-size:12px;margin-top:4px">▼ タップ</div></div></div>'; b.onclick = () => { b.remove(); r(); }; el.appendChild(b); });
+        /* 体力がへる（守り神の攻撃・まちがい） */
+        function hurt(n, why) { S.me = Math.max(0, S.me - n); upd(); pop('−' + n, true); S.shake = .6; const rd = $('fbRed'); if (rd) { rd.style.opacity = 1; setTimeout(() => rd.style.opacity = 0, 260); } try { MGA.hurt(); } catch (e) {} if (why) msg(why); return S.me > 0; }
+        /* 3D：光の弾が飛ぶ */
+        function shot(from, to, col, ms) { return new Promise(r => { const sp = skySprite(col, 2.2, 1); sc.add(sp); const tr = []; for (let i = 0; i < 8; i++) { const q = skySprite(col, 1.6 - i * .15, .6 - i * .06); sc.add(q); tr.push(q); } const t0 = performance.now(), hist = [];
+          const f = () => { const u = Math.min(1, (performance.now() - t0) / ms), p = from.clone().lerp(to, u); p.y += Math.sin(u * Math.PI) * 2.5; sp.position.copy(p); hist.unshift(p.clone()); tr.forEach((q, i) => { const h = hist[Math.min(hist.length - 1, (i + 1) * 2)]; q.position.copy(h); }); if (u < 1) requestAnimationFrame(f); else { [sp, ...tr].forEach(q => sc.remove(q)); burst(to, col); r(); } }; f(); }); }
+        function burst(at, col) { const ps = []; for (let i = 0; i < 26; i++) { const q = skySprite(col, .9, 1); q.position.copy(at); sc.add(q); ps.push([q, new T.Vector3((Math.random() - .5) * 9, Math.random() * 7, (Math.random() - .5) * 9)]); } const t0 = performance.now(); const f = () => { const u = (performance.now() - t0) / 900; ps.forEach(([q, v]) => { q.position.addScaledVector(v, .016); v.y -= .16; q.material.opacity = Math.max(0, 1 - u); }); if (u < 1) requestAnimationFrame(f); else ps.forEach(([q]) => sc.remove(q)); }; f(); }
+        const ME = () => new T.Vector3(P.x, 1.5, P.z), BOSS = () => new T.Vector3(0, 5.6, -59.2);
+        async function attack(dmg, label, col) {
+          S.busy = true; cmds(false); msg(label, 1600); try { MGA.go(); } catch (e) {}
+          await shot(ME(), BOSS(), col || 0xffd060, 650); SKY.hitT = .6; try { MGA.boom(true); } catch (e) {}
+          const fl = $('fbFl'); if (fl) { fl.style.opacity = .55; setTimeout(() => fl.style.opacity = 0, 120); }
+          S.boss = Math.max(0, S.boss - dmg); upd(); pop(dmg + '！');
+          await wait(900);
+          if (S.boss <= 0) return victory();
+          if (!S.said50 && S.boss <= FB_MAX.boss / 2) { S.said50 = true; await talk('……見事だ。盤の上の一手に、迷いがない。<br>だが、遊びの心は、まだ試させてもらう！'); }
+          if (!S.said25 && S.boss <= FB_MAX.boss * .25) { S.said25 = true; SKY.rage = true; await talk('ぬううっ……！　ならば、わが本気を見せよう！<br><span style="color:#ffb0b0">（守り神の攻撃が強くなった！）</span>'); }
+          await bossTurn();
+        }
+        async function bossTurn() {
+          S.turn++; SKY.cast = 1; await wait(500);
+          const special = S.turn % 4 === 0, base = SKY.rage ? 13 : 9, dmg = base + ((Math.random() * 5) | 0) + (special ? 8 : 0);
+          const names = ['碁石の雨', '王将の一喝', '玉の転がり落とし', '駒の嵐', 'サイコロの一撃', 'チェックの光'];
+          msg('盤の守り神の「' + (special ? '大いなる詰めろ' : names[(Math.random() * names.length) | 0]) + '」！', 1800);
+          await shot(new T.Vector3(3, 9, -58), ME(), special ? 0xff4060 : 0xb070ff, 700);
+          const alive = hurt(dmg);
+          await wait(700);
+          if (!alive) return defeat();
+          S.busy = false; cmds(true); msg('あなたの番！　攻撃を選ぼう', 2600);
+        }
+        function cmds(on) {
+          const c = $('fbC'); if (!c) return; if (!on) { c.innerHTML = ''; return; }
+          c.innerHTML = '<button data-k="s">☗ 将棋で攻撃<small>詰将棋（1手詰 ' + FB_DMG.s1 + '／3手詰 ' + FB_DMG.s3 + ' ダメージ）</small></button><button data-k="c">♞ チェスで攻撃<small>2手でチェックメイト（' + FB_DMG.c + ' ダメージ）</small></button><button data-k="b">🎳 ボウリングで攻撃<small>2回投げる（倒したピン × 6 ＋ ストライク 20）</small></button>' + (S.cheer ? '<button data-k="h">💗 あかねの応援<small>体力を 35 回復（1回だけ）</small></button>' : '');
+          c.querySelectorAll('button').forEach(b => b.onclick = () => choose(b.dataset.k));
+        }
+        const miss = () => hurt(15, 'まちがい！　守り神の反撃（−15）'), hintPay = () => { if (S.me <= 10) { msg('体力が足りないので、ヒントは使えません'); return false; } hurt(10, 'ヒントの代わりに、体力 −10'); return true; };
+        async function choose(k) {
+          if (S.busy || S.end) return; S.busy = true; cmds(false);
+          if (k === 'h') { S.cheer = 0; await cheerTalk('相棒さん、がんばって！　おじいちゃんが待ってます！<br>わたしの「がんばれ」、ぜんぶあげます！'); S.me = Math.min(FB_MAX.me, S.me + 35); upd(); pop('+35'); try { MGA.coin(); } catch (e) {} S.busy = false; cmds(true); return; }
+          if (k === 's') {
+            const pick = await new Promise(r => { const b = document.createElement('div'); b.className = 'sub'; b.innerHTML = '<div class="bx"><b>詰将棋で攻撃</b><div style="font-size:13px;color:#aab3d0;margin:6px 0">手数が多いほど、強い攻撃になります</div><button data-n="1">1手詰め（' + FB_DMG.s1 + ' ダメージ）</button><button data-n="3">3手詰め（' + FB_DMG.s3 + ' ダメージ）</button><button data-n="0">もどる</button></div>'; b.querySelectorAll('button').forEach(x => x.onclick = () => { b.remove(); r(+x.dataset.n); }); el.appendChild(b); });
+            if (!pick) { S.busy = false; cmds(true); return; }
+            const r = await openPuzzle('shogi', { n: pick, onMiss: miss, hintCost: 10, onHint: hintPay, label: '☗ 詰将棋で攻撃（' + pick + '手詰）' });
+            if (r.dead) return defeat(); if (!r.ok) { S.busy = false; cmds(true); return; }
+            return attack(pick === 1 ? FB_DMG.s1 : FB_DMG.s3, '詰み！　王将の光が、守り神をつらぬく！', 0xffd060);
+          }
+          if (k === 'c') {
+            const r = await openPuzzle('chess', { onMiss: miss, hintCost: 10, onHint: hintPay, label: '♞ チェスで攻撃（2手でチェックメイト）' });
+            if (r.dead) return defeat(); if (!r.ok) { S.busy = false; cmds(true); return; }
+            return attack(FB_DMG.c, 'チェックメイト！　キングの光が飛ぶ！', 0x9ae8ff);
+          }
+          if (k === 'b') {
+            const info = await new Promise(r => { el.style.display = 'none'; miniGame('bowling', { boss: 1, level: 1, oppName: '盤の守り神', oppImg: _img('kamiP'), onEnd: (w, inf) => { hide('wgMini'); el.style.display = ''; r(inf || {}); } }); });
+            MUS.play('fin_boss'); const pins = info.pins | 0, st = info.strikes | 0, dmg = pins * 6 + st * 20;
+            if (!dmg) { msg('ガター……！　攻撃が当たらなかった'); await wait(1200); return bossTurn(); }
+            return attack(dmg, 'ピンが ' + pins + ' 本！' + (st ? '　ストライクの光！' : '') + '　ボウリングの玉が転がる！', 0xff9a3a);
+          }
+        }
+        async function victory() {
+          S.end = true; cmds(false); SKY.dying = true; msg('盤の守り神を、たおした！', 4000); try { MGA.fanfare(true); } catch (e) {} MUS.stop();
+          const B = SKY.boss; const t0 = performance.now();
+          await new Promise(r => { const f = () => { const u = Math.min(1, (performance.now() - t0) / 3200); if (B) { B.position.y = .3 + u * 6; B.scale.setScalar(1 - u * .96); B.rotation.y += .08 + u * .3; } if (u > .2 && Math.random() < .3) burst(new T.Vector3((Math.random() - .5) * 6, 3 + Math.random() * 8, -60 + (Math.random() - .5) * 4), Math.random() < .5 ? 0xffd060 : 0xb080ff); if (u < 1) requestAnimationFrame(f); else r(); }; f(); });
+          if (B) sc.remove(B); SKY.boss = null; SKY.gone = true; SKY.dying = false;
+          const fl = $('fbFl'); if (fl) { fl.style.transition = 'opacity .8s'; fl.style.opacity = .9; setTimeout(() => fl.style.opacity = 0, 600); }
+          const pc = skyPiece7(); pc.position.set(0, 9, -60); sc.add(pc); SKY.piece = pc; const t1 = performance.now();
+          await new Promise(r => { const f = () => { const u = Math.min(1, (performance.now() - t1) / 2600); pc.position.y = 9 - u * 6.4; pc.rotation.y += .05; if (u < 1) requestAnimationFrame(f); else r(); }; f(); });
+          anims.push((dt, t) => { if (SKY.piece) { SKY.piece.rotation.y = t * .8; SKY.piece.position.y = 2.6 + Math.sin(t * 1.3) * .2; } });
+          await wait(600); finish(true);
+        }
+        async function defeat() {
+          S.end = true; cmds(false); MUS.stop(); try { MGA.fanfare(false); } catch (e) {}
+          const v = await new Promise(r => { const b = document.createElement('div'); b.className = 'sub'; b.innerHTML = '<div class="bx"><b style="font-size:18px;color:#ffb0b0">体力がなくなった……</b><div style="margin:8px 0;line-height:1.7;font-size:14px">守り神「……まだ、心が盤に追いついておらぬ。<br>何度でも来るがよい」</div><button data-v="1">🔥 もう一度いどむ</button><button data-v="0">いったん引きあげる</button></div>'; b.querySelectorAll('button').forEach(x => x.onclick = () => { b.remove(); r(+x.dataset.v); }); el.appendChild(b); });
+          if (v) { S.boss = FB_MAX.boss; S.me = FB_MAX.me; S.turn = 0; S.cheer = 1; S.end = false; S.busy = false; S.said50 = S.said25 = false; SKY.rage = false; upd(); MUS.play('fin_boss'); cmds(true); msg('もう一度！　攻撃を選ぼう'); return; }
+          finish(false);
+        }
+        function finish(win) { el.remove(); W.camF = null; W.lock = false; const wa2 = $('wgAct'); if (wa2) wa2.style.visibility = ''; S.end = true; if (o.free && win) { MUS.play('fin_end'); } done(win); }
+        window.__FB = { S, attack: d => attack(d, 'テスト攻撃'), choose, upd };
+        upd(); cmds(false);
+        (async () => { if (o.intro !== false) { await talk(o.story ? '七つめのかけらを求める者よ。<br>そなたが旅で集めた「遊びの心」を、盤の上で示してみせよ！' : '……また来たか。よかろう、もう一局。'); } cmds(true); S.busy = false; msg('攻撃を選ぼう！　将棋・チェス・ボウリングで攻撃できます', 3200); })();
+      };
+      if (W.place !== 'sky' || !alive) { SKY.intro = false; arrive('sky'); const t0 = performance.now(); const wt = () => { if (W.place === 'sky' && alive && (SKY.boss || performance.now() - t0 > 9000)) setTimeout(go, 400); else setTimeout(wt, 200); }; setTimeout(wt, 300); }
+      else if (!SKY.boss) { SKY.gone = false; skyBossLoad(); const t0 = performance.now(); const wt = () => { if (SKY.boss || performance.now() - t0 > 6000) go(); else setTimeout(wt, 200); }; wt(); }
+      else go();
+    });
+  }
+  /* 祭壇：物語のチェックポイント／再戦 */
+  window.__WGfin = { bossBattle: o => bossBattle(o), openPuzzle: (k, o) => openPuzzle(k, o), SKY, puzzlePractice: k => puzzlePractice(k) };
+  async function skyAltar() {
+    if (W.goal === 'kami' && walkDone) return walkDone();
+    if (!(G.ep.f2 && G.ep.f2.done)) { await say('あかね', _img('sora'), '大きな気配……。祭壇の守り神は、まだ眠っています。物語を進めると、目をさましますよ'); return; }
+    const v = await say('旅のノート', null, '光の柱の中で、「はじまりの駒」がゆっくり回っている。七つのかけらが、ひとつの王将になった。', [{ t: '⚔ 守り神ともう一度勝負する', v: 1, p: 1 }, { t: 'ながめる', v: 0 }]);
+    if (!v) return;
+    if (SKY.piece) { sc.remove(SKY.piece); SKY.piece = null; }
+    SKY.gone = false; const win = await bossBattle({ free: 1 }); if (win) { G.yen += 3000; save(); toast('🏆 守り神に勝った！　¥3,000'); }
+    arrive('sky');
+  }
+  /* ---------- 飛行船で島へ（出発便から） ---------- */
+  function skyTrip() { walkDone = null; W.goal = null; SKY.intro = true; arrive('sky'); }
+  /* ---------- エンドロール ---------- */
+  function credits() {
+    return new Promise(res => {
+      const ids = ['sora', 'oji', 'shihan', 'boy', 'lucas', 'lefevre', 'linmei', 'wang', 'emre', 'nesrin', 'kofi', 'nana', 'ravi', 'priya', 'vikram', 'kami', 'sojiroF'].filter(k => CH[k]);
+      const extra = Object.keys(CH).filter(k => G.met && G.met[k] && ids.indexOf(k) < 0 && k !== 'sojiro');
+      const rows = ids.slice(0, -2).concat(extra).concat(['kami', 'sojiroF']).map(k => '<div class="cr"><img src="' + _img(CH[k].img) + '" alt=""><div><b>' + CH[k].n + '</b><small>' + (CH[k].age || '') + '</small></div></div>').join('');
+      const st = document.createElement('style'); st.textContent = '#wgCr{position:fixed;inset:0;z-index:9800;background:radial-gradient(ellipse at 50% 30%,#2a2a6a,#05061a);color:#fff;overflow:hidden;font-family:var(--jp-ui,sans-serif)}#wgCr .roll{position:absolute;left:50%;transform:translateX(-50%);width:min(520px,90vw);text-align:center;animation:crUp 46s linear forwards}#wgCr h1{font:700 34px var(--jp-display,serif);color:#ffd98a;letter-spacing:.2em}#wgCr h2{font:600 18px var(--jp-display,serif);color:#ffd98a;margin:46px 0 14px;letter-spacing:.3em}#wgCr .cr{display:flex;align-items:center;gap:14px;text-align:left;margin:10px auto;width:min(380px,84vw)}#wgCr .cr img{width:58px;height:72px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid rgba(255,217,138,.6);background:#223}#wgCr .cr small{display:block;color:#aab3d0;font-size:12px}#wgCr p{color:#d8e0ff;line-height:2}#wgCr .sk{position:absolute;right:14px;bottom:14px;font:600 13px sans-serif;padding:8px 14px;border-radius:10px;border:1px solid #6a7ad8;background:#1c2246;color:#fff;z-index:2}@keyframes crUp{from{top:100%}to{top:-260%}}';
+      const el = document.createElement('div'); el.id = 'wgCr'; el.innerHTML = '<div class="roll"><h1>ボードゲーム世界旅行</h1><p>THE BOARD GAME WORLD TRIP</p><h2>旅で出会った人たち</h2>' + rows + '<h2>旅した場所</h2><p>浅草・秋葉原（日本）<br>パリ（フランス）<br>北京（中国）<br>ニューヨーク（アメリカ）<br>デリー（インド）<br>天空の盤の島</p><h2>遊んだゲーム</h2><p>将棋・五目並べ・チェス・シャンチー<br>パズル・シューティング・リズム<br>ボウリング・ダーツ・ビリヤード<br>オワレ・チャトランガ・詰将棋</p><h2>そして</h2><p>遊んでくれた、あなたへ。<br>盤をはさめば、どこの国の人とも友だちになれる。<br>また、どこかの盤の前で会いましょう。</p><h1 style="margin-top:80px">おしまい</h1><p style="margin-bottom:40vh">Thank you for playing!</p></div><button class="sk">とじる ▶</button>';
+      document.head.appendChild(st); document.body.appendChild(el); MUS.play('fin_end');
+      const end = () => { if (!el.isConnected) return; el.remove(); st.remove(); res(); };
+      el.querySelector('.sk').onclick = end; el.querySelector('.roll').addEventListener('animationend', () => setTimeout(end, 1500));
+    });
+  }
+
+  /* ---------- 物語 ---------- */
+  EP.push(
+    { id: 'f1', ch: 7, no: '第1話', t: '雲の上の島へ', sum: 'はじまりの駒が指し示す空へ。雲の上に、すべての盤がひとつになる島があった。', check: '3D：島を歩いて、北の祭壇へ', reward: { yen: 3000, exp: 400 }, s: [
+      { bgm: 'night' }, { bg: 'bgDelhiNight' }, { show: 'sora', at: 'r' }, ['sora', 'デリーの夜が明ける前……。相棒さん、見て！　六つのかけらが、ひとりでに光ってる！'],
+      ['', '六つのかけらが宙にうかび、ひとすじの光になって、夜明けの空のいちばん高いところを指した。'],
+      ['sora', '「すべての盤がひとつになる場所」……。それって、空の上……？'], ['me', '見て。雲の中から、何かがおりてくる'],
+      { bg: 'bgShip' }, ['', '赤い帆の飛行船が、ゆっくりと川辺におりてきた。船首には、金色の将棋の駒の紋章がかがやいている。'],
+      { show: 'sora', at: 'r' }, ['sora', 'おじいちゃんの古いノートに描いてあった絵と、おんなじ……！　「天空丸」って書いてありました'], ['sora', '乗りましょう、相棒さん。きっと、おじいちゃんのところへ連れていってくれます'],
+      { bgm: 'fin_sky' }, { bg: 'bgSky' }, ['', '飛行船は雲をつきぬけ、どこまでも、どこまでものぼっていく。そして——'],
+      { title: ['最終章', '天空の盤の島'] },
+      { dyn: () => { SKY.intro = true; return { seq: [] }; } },
+      { walk: 'sky', goal: 'kami', hint: 'チェックポイント：参道を北へ。広場の先、ボウリングのレーンの橋をわたった祭壇' },
+      { bgm: 'fin_sky' }, { bg: 'bgSkyAltar' }, { show: 'sora', at: 'r' }, ['sora', 'ここが、島のいちばん北の祭壇……。床が、大きなチェス盤みたい'],
+      ['', '祭壇のまんなかで、空気がふるえた。世界じゅうの駒が集まって、ひとつの大きな姿になっていく——'],
+      { show: 'kami', at: 'l' }, { meet: 'kami' }, ['kami', '……よくぞ来た、旅人よ。我は「盤の守り神」。この島で、世界のすべての盤を見守る者'],
+      ['kami', '宗一郎は、この島の奥で待っておる。七つめのかけらと、ともにな'], ['me', 'おじいちゃんが、ここに……！'],
+      ['kami', 'だが、すぐに会わせるわけにはいかぬ。かけらを手にする者は、「遊びの心」を示さねばならぬ'],
+      ['kami', 'そなたが旅で出会った遊び——将棋、チェス、そしてボウリング。そのすべてで、我をたおしてみせよ'],
+      ['sora', '将棋は詰将棋、チェスは2手でチェックメイト、ボウリングは2回投げる……。それが、こっちの攻撃になるんですね！'],
+      ['sora', '守り神も毎ターン攻撃してきます。まちがえても体力がへるから、落ち着いて！　わたし、となりで応援してます！']
+    ] },
+    { id: 'f2', ch: 7, no: '第2話', t: '盤の守り神', sum: '世界の遊びのすべてで、守り神にいどむ。', check: '決戦：詰将棋・2手でチェックメイト・ボウリングで攻撃', reward: { yen: 8000, exp: 900 }, s: [
+      { bgm: 'fin_boss' }, { bg: 'bgSkyAltar' }, { show: 'kami', at: 'l' }, ['kami', 'さあ、構えよ！　盤の上の一手で、ピンを倒す一投で、我にとどけ！'],
+      { show: 'sora', at: 'r' }, ['sora', '相棒さん、いきましょう！'],
+      { boss: 1 },
+      { bgm: 'fin_end' }, { bg: 'bgSkyAltar' }, { show: 'kami', at: 'l' }, ['kami', '……見事。盤の上の一手も、ピンを倒す一投も、どれも楽しそうであった'],
+      ['kami', '遊びの心とは、勝ちたい気持ちと、相手を楽しませる気持ち。そなたは、その両方を持っておる'],
+      ['kami', '七つめのかけらは、そなたのものだ。——行け。待つ者のところへ'], { hide: 'kami' },
+      { item: 'はじまりの駒・第七のかけら', n: 7 }, { stamp: 'tenku' },
+      { show: 'sora', at: 'r' }, ['sora', '七つ……そろった！'],
+      ['', '七つのかけらがひとつに合わさり、金色にかがやく「王将」の駒になった。祭壇の奥の門が、ゆっくりと開いていく。']
+    ] },
+    { id: 'f3', ch: 7, no: '第3話', t: 'おかえり', sum: '祭壇の奥の門の向こう。桜の木の下で、ずっと待っていた人。', reward: { yen: 10000, exp: 1200 }, s: [
+      { bgm: 'fin_end' }, { bg: 'bgSkyNight' }, ['', '門をくぐると、満天の星の下に、桜の木と小さな縁台があった。縁台の上には、使いこまれた将棋盤。'],
+      ['', 'そこに、帽子をかぶった老人が、ひとりで駒をならべていた。'],
+      { show: 'sojiroF', at: 'c' }, { meet: 'sojiroF' }, ['sojiroF', '……来たか'], ['me', 'おじいちゃん！'],
+      ['sojiroF', '大きくなったな。三年も待たせてしまった'], ['sojiroF', '手紙だけ残して、すまなかった。だが、どうしてもお前に、自分の足で世界を回ってほしかったのだ'],
+      ['sojiroF', '浅草の将棋、パリの公園のチェス、北京の路地のシャンチー、ニューヨークのピンの音、デリーの中庭のチャトランガ……'],
+      ['sojiroF', 'どの国にも、盤をはさんで笑う人がいただろう'], ['me', 'うん。たくさん負けて、たくさん勝って……みんな、友だちになった'],
+      ['sojiroF', 'それでいい。「はじまりの駒」は、ゲームのはじまりの駒ではない。人と人が出会う、はじまりの駒なのだ'],
+      { show: 'sora', at: 'r' }, ['sora', 'はじめまして、宗一郎さん！　星野あかねです。相棒さんの旅の、案内役をしていました'],
+      ['sojiroF', 'ほう、いい相棒を見つけたな。ありがとう、あかねさん。この子をここまで連れてきてくれて'],
+      ['sora', 'いいえ……！　わたしのほうこそ、いっしょに旅ができて、すっごく楽しかったです'],
+      ['sojiroF', 'さて——約束の「最後の一局」だ。盤をならべよう。ゆっくりでいい。もう、急ぐ旅ではないからな'],
+      ['me', 'うん。……おかえり、おじいちゃん'], ['sojiroF', 'ああ。ただいま'],
+      ['', '雲の上の島に、駒音がひとつ、ぱちりと響いた。'],
+      { title: ['最終章 完', 'ボードゲーム世界旅行'] },
+      { credits: 1 }
+    ] }
+  );
+  MIS.push({ id: 'm25', t: '最終章「天空の盤の島」をクリア', ok: () => !!(G.ep.f3 && G.ep.f3.done), r: { yen: 10000, exp: 1000 } });
+  { const i5 = EP.find(e => e.id === 'i5'); if (i5) { const t = i5.s.find(x => x && x.title); if (t) t.title = ['第六章 完', '次は、最終章へ']; } }
   /* =====================================================================
      起動
      ===================================================================== */
