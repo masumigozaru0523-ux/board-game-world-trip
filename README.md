@@ -22,5 +22,9 @@
 - 街ごとの作り：`buildPlace0` と、`asaExtend` / `nyExtend` / `akExtend`、`asaDistricts` / `nyDistricts` / `akDistricts`
 - おつかい：`ERR` と `ERR_AT`
 - 第六章インド（デリー）：街・台詞・チャトランガはすべて `09-world-trip.js` の後ろのほう（`buildDelhi`、`GE.chaturanga`、`i1`〜`i5` の話）
+- 最終章（天空の盤の島）：島・ボス戦・物語・銀狼とパムの映像は `09-world-trip.js` のいちばん後ろ（`buildSky`、`bossBattle`、`sr3d`、`f1`〜`f3` の話）
+- 島と盤の守り神の3Dモデルは `assets/island.glb`・`assets/kami.glb`。作ったときの Blender のプログラムは `blender/` フォルダ
+- 主人公（開拓者の男の子・女の子）と銀狼は VRM モデル（`assets` の中）。旅人をつくる画面で男の子・女の子を選べます
+- 3Dモデルの作者表示：「Star Rail - Pom Pom」 by X9_YT（Sketchfab, CC BY 4.0）。開拓者・銀狼は VRoid Hub のモデル
 - 3Dモデルの置き方：`trgPlace`、`trgCity`、`trgShop`
 - `__A[番号]` は `assets/` から読み込んだデータです（番号の順番は `index.html` の `ASSETS` の並び）。番号を変えないでください。
