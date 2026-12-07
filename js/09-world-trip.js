@@ -7991,8 +7991,7 @@ else
       if (c.stamp) { ADV.busy = true; G.stamps[c.stamp] = 1; save(); MUS.jingle('stamp'); const S0 = STAMPS[c.stamp] || ['', c.stamp]; const d = document.createElement('div'); d.className = 'stp'; d.innerHTML = S0[0] + '<br>' + S0[1] + '<br>勝'; $('wgAdv').appendChild(d); await wait(1800); d.remove(); ADV.busy = false; if (!ADV) return; continue; }
       if (c.item) { ADV.busy = true; G.pieces = Math.max(G.pieces || 0, c.n || 1); save(); MUS.jingle('win'); const d = document.createElement('div'); d.className = 'itm'; d.innerHTML = '<div class="ic">🧩</div><div style="font-family:var(--jp-display);font-size:20px;color:#ffd98a;margin-top:6px">' + c.item + '</div><div style="font-size:13px;margin-top:4px">を手に入れた！（' + (c.n || 1) + ' / 7）</div>'; $('wgAdv').appendChild(d); await tapWait(d); ADV.busy = false; if (!ADV) return; continue; }
       if (c.boss) { hide('wgAdv'); const r = await bossBattle({ story: 1 }); stopWorld(); if (!ADV) return; mk('wgAdv'); $('wgAdv').hidden = false; if (!r) { ADV = null; return storyMap(); } continue; }
-      if (c.hana3d) { ADV.busy = true; $('wgAdv').hidden = true; await hana3d(c.hana3d); ADV.busy = false; if (!ADV) return; if (c.hana3d === 'out') { stopWorld(); mk('wgAdv'); $('wgAdv').hidden = false; } continue; }
-      if (c.hana) { ADV.busy = true; await hanaScene(c.hana); ADV.busy = false; if (!ADV) return; continue; }
+      if (c.hana) { ADV.busy = true; await hanaScene(c.hana, { walk: c.walk }); ADV.busy = false; if (!ADV) return; continue; }
       if (c.credits) { ADV.busy = true; await credits(); ADV.busy = false; if (!ADV) return; continue; }
       if (c.battle) { const id = c.battle, st = ADV; hide('wgAdv'); const r = await battleFlow(id, st.e.id); if (!ADV) return; mk('wgAdv'); $('wgAdv').hidden = false; if (!r) { ADV = null; return storyMap(); } continue; }
       if (c.errand) { hide('wgAdv'); await errandRun(c.errand); if (!ADV) return; $('wgAdv').hidden = false; { const pl = ERR[c.errand].place; MUS.play(chapOf(pl).bgm.city); } continue; }
@@ -9669,7 +9668,6 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
   const SKY_GLB = {
     island: __A[43],
     kami: __A[44],
-    hanabi: __A[45],
   };
   window.SKY_GLB = SKY_GLB;
   /* =====================================================================
@@ -9875,7 +9873,6 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
     P.x = 0; P.z = 61.5; P.ry = 0; P.yaw = 0; W.name = '天空の盤の島'; W.surf = 'stone'; W.amb = 'tokyo'; W.bgm = won ? 'fin_end' : 'fin_sky';
     W.idle = []; W.walkers = 0;
     if (SKY.spawn) { P.x = SKY.spawn[0]; P.z = SKY.spawn[1]; P.yaw = P.ry = SKY.spawn[2] || 0; SKY.spawn = null; }
-    if (won && !SKY.forceWon && G.ep.f2 && G.ep.f2.done) hanaIdle();
     if (SKY.intro) { SKY.intro = false; skyIntroCam(); }
   }
   /* はじまりの駒（七つのかけらがそろった姿） */
@@ -10327,7 +10324,7 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
     });
   }
   /* 祭壇：物語のチェックポイント／再戦 */
-  window.__WGfin = { hana3d: m => hana3d(m), hanaScene: l => hanaScene(l), bossBattle: o => bossBattle(o), openPuzzle: (k, o) => openPuzzle(k, o), SKY, puzzlePractice: k => puzzlePractice(k) };
+  window.__WGfin = { hanaScene: (l, o) => hanaScene(l, o), bossBattle: o => bossBattle(o), openPuzzle: (k, o) => openPuzzle(k, o), SKY, puzzlePractice: k => puzzlePractice(k) };
   async function skyAltar() {
     if (W.goal === 'kami' && walkDone) return walkDone();
     if (!(G.ep.f2 && G.ep.f2.done)) { await say('あかね', _img('sora'), '大きな気配……。祭壇の守り神は、まだ眠っています。物語を進めると、目をさましますよ'); return; }
@@ -10415,7 +10412,8 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
   CH.hanabi = { n: '火花', full: '火花', img: 'hanaP', col: '#c8283a', age: '年齢不明・なぞの観客', prof: '天空の盤の島に、拍手とともに現れた少女。「舞台」と「台本」が大好きで、本気なのか冗談なのか、まったくわからない。「はじまりの駒」のひみつを知っているらしい。' };
   IMG.hanaP = HANA_PIC.a;
   /* 会話シーン：画面をぼかして、立ち絵（引き／アップ）と台詞。lines：[[台詞, 'wide'|'close', 笑顔?], ...] */
-  function hanaScene(lines) {
+  function hanaScene(lines, opt) {
+    opt = opt || {};
     return new Promise(res => {
       let el = document.getElementById('wgHana');
       if (!el) {
@@ -10440,17 +10438,27 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
       let t0 = performance.now(), raf = 0; const conf = () => { const t = performance.now(), dt = (t - t0) / 1000; t0 = t; g.clearRect(0, 0, cv.width, cv.height); bits.forEach(b => { b.y += b.v * dt; b.r += dt * 2; if (b.y > cv.height + 20) b.y = -20; g.save(); g.translate(b.x + Math.sin(b.r) * 16, b.y); g.rotate(Math.sin(b.r) * .6); g.fillStyle = b.col; g.globalAlpha = .75; g.font = b.s + 'px serif'; g.fillText(b.c, 0, 0); g.restore(); }); raf = requestAnimationFrame(conf); }; conf();
       const lock0 = W.lock; W.lock = true; el.hidden = false; im.className = 'pic wide in'; requestAnimationFrame(() => el.classList.add('on'));
       try { MGA.coin(); } catch (e) {}
+      /* 遠くから歩いて近づいてくる（絵を少しずつ大きく・一歩ごとに上下にゆらす）→ 顔のアップ */
+      let walking = false;
+      if (opt.walk) {
+        walking = true; im.src = HANA_PIC.a; im.className = 'pic'; im.style.transition = 'none'; tx.textContent = '——祭壇の奥から、だれかが歩いてくる'; el.querySelector('.nm').style.opacity = 0;
+        const t0 = performance.now(), D = 4200, sh = el.querySelector('.shade');
+        const step = () => { if (!walking) return; const u = Math.min(1, (performance.now() - t0) / D), e = 1 - Math.pow(1 - u, 2.2), h = 26 + e * 78, bob = Math.abs(Math.sin(u * Math.PI * 7)) * (1 - u) * 1.6, sway = Math.sin(u * Math.PI * 7) * (1 - u) * .8;
+          im.style.height = h + 'vh'; im.style.left = (50 + sway) + '%'; im.style.bottom = (24 - e * 30 + bob) + 'vh'; im.style.top = 'auto'; im.style.transform = 'translateX(-50%) rotate(' + sway * .6 + 'deg)'; im.style.filter = 'blur(' + ((1 - e) * 3).toFixed(1) + 'px) brightness(' + (.55 + e * .45).toFixed(2) + ') drop-shadow(0 10px 24px rgba(0,0,0,.45))'; im.style.opacity = Math.min(1, u * 4);
+          if (u < 1) requestAnimationFrame(step); else { setTimeout(() => { im.style.transition = ''; im.removeAttribute('style'); el.querySelector('.nm').style.opacity = ''; walking = false; next(); }, 500); } };
+        requestAnimationFrame(step);
+      }
       let i = -1, iv = null, full = true;
-      const end = () => { clearInterval(iv); cancelAnimationFrame(raf); el.classList.remove('on'); setTimeout(() => { el.hidden = true; }, 400); W.lock = lock0; document.removeEventListener('keydown', key); res(); };
+      const end = () => { if (opt.walk && !opt._out) { opt._out = 1; tx.textContent = ''; im.style.transition = 'all .9s cubic-bezier(.6,0,.4,1)'; im.style.transform = 'translateX(-50%) rotate(540deg) scale(.05)'; im.style.opacity = 0; bits.forEach(b => { b.v *= 3; }); try { MGA.coin(); } catch (e) {} setTimeout(end, 1100); return; } clearInterval(iv); cancelAnimationFrame(raf); im.removeAttribute('style'); el.classList.remove('on'); setTimeout(() => { el.hidden = true; }, 400); W.lock = lock0; document.removeEventListener('keydown', key); res(); };
       const next = () => {
         if (!full) { clearInterval(iv); tx.textContent = lines[i][0]; full = true; return; }
         i++; if (i >= lines.length) return end();
         const [t, mode, smile] = lines[i]; im.src = smile ? HANA_PIC.b : HANA_PIC.a; im.className = 'pic ' + (mode === 'close' ? 'close' : 'wide');
         tx.textContent = ''; full = false; let n = 0; iv = setInterval(() => { n++; tx.textContent = t.slice(0, n); if (n >= t.length) { clearInterval(iv); full = true; } }, 34);
       };
-      const key = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E') { e.preventDefault(); next(); } };
-      el.onclick = e => { if (e.target.classList.contains('sk')) return end(); next(); };
-      document.addEventListener('keydown', key); setTimeout(next, 350);
+      const key = e => { if (walking) return; if (e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E') { e.preventDefault(); next(); } };
+      el.onclick = e => { if (e.target.classList.contains('sk')) return end(); if (walking) return; next(); };
+      document.addEventListener('keydown', key); if (!opt.walk) setTimeout(next, 350);
     });
   }
   /* 物語に差しこむ */
@@ -10459,8 +10467,7 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
     const k = f2.s.findIndex(x => Array.isArray(x) && /七つのかけらがひとつに合わさり/.test(x[1]));
     f2.s.splice(k + 1, 0,
       { bgm: 'night' }, ['', 'そのとき——祭壇の柱の上から、ぱち、ぱち、ぱち……と、ゆっくりした拍手が聞こえてきた。'],
-      { hana3d: 'in' },
-      { hana: [
+      { walk: 1, hana: [
         ['ぱちぱちぱち〜♪　いやぁ、いい舞台だったねぇ。守り神を相手に、詰将棋に、チェックメイトに、ボウリング！　最高の見せ場だったよ', 'wide', 1],
         ['あたし？　火花。ただの通りすがりの観客……ってことにしといて。ふふっ', 'wide', 0],
         ['……でもさ、キミ。その「はじまりの駒」で、ほんとうに全部そろったと思ってる？', 'close', 0],
@@ -10468,7 +10475,6 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
         ['もうひとつの駒は、まだ誰も知らない国の、まだ誰も知らない盤の上。……次の幕は、もう上がりかけてるよ', 'wide', 0],
         ['キミが主役か、それとも観客か。——次の舞台で、また会おっか♪', 'wide', 1]
       ] },
-      { hana3d: 'out' },
       { meet: 'hanabi' }, { show: 'sora', at: 'r' }, ['sora', 'い、今の人……だれ！？　トランプみたいな紙ふぶきといっしょに、消えちゃった……'],
       ['me', '「もうひとつの駒」……？'], ['sora', '……気になるけど、まずは！　おじいちゃんに会いに行きましょう！'], { bgm: 'fin_end' });
     f3.s.push(
@@ -10482,98 +10488,6 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
     f3.sum = '祭壇の奥の門の向こう。桜の木の下で、ずっと待っていた人。……そして、なぞの観客。';
   }
 
-  /* =====================================================================
-     火花の3D（いただいた3Dモデルを Blender で整えて、骨と歩く動きをつけたもの）
-     ===================================================================== */
-  function hanaLoad(cb) {
-    if (!window.THREE || !THREE.GLTFLoader || !SKY_GLB.hanabi) return cb(null);
-    try { new THREE.GLTFLoader().parse(skyBuf('hanabi').slice(0), '', g => {
-      const root = new T.Group(), m = g.scene; m.scale.setScalar(1.58); m.position.x = -.07 * 1.58; root.add(m);
-      m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) { o.material.roughness = .75; o.material.metalness = 0; } } });
-      const mix = new T.AnimationMixer(m), A = {}; g.animations.forEach(c => A[c.name] = mix.clipAction(c));
-      root.userData = { mix, A, cur: null }; cb(root);
-    }, e => { console.warn('hanabi', e); cb(null); }); } catch (e) { console.warn('hanabi', e); cb(null); }
-  }
-  function hanaPlay(h, n, ts) { const u = h.userData, a = u.A[n]; if (!a) return; if (u.cur === n) { a.timeScale = ts || 1; return; } const o = u.A[u.cur]; a.reset(); a.timeScale = ts || 1; a.play(); if (o) a.crossFadeFrom(o, .3, false); u.cur = n; }
-  /* トランプのマークの紙ふぶき（3D） */
-  function cardBurst(at, n) {
-    const ps = [], cols = ['#e8304a', '#f4ecdc', '#1a1a1a'], mats = ['♠', '♥', '♦', '♣', '★'].map((c, i) => new T.SpriteMaterial({ map: tex(64, 64, (g) => { g.fillStyle = cols[i % 3]; g.font = '52px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c, 32, 34); }), transparent: true, depthWrite: false }));
-    for (let i = 0; i < (n || 60); i++) { const s = new T.Sprite(mats[i % mats.length]); s.scale.setScalar(.22 + Math.random() * .18); s.position.copy(at); sc.add(s); ps.push([s, new T.Vector3((Math.random() - .5) * 5, 2 + Math.random() * 5, (Math.random() - .5) * 5)]); }
-    const fl = skySprite(0xffd0e0, 5, 1); fl.position.copy(at).add(new T.Vector3(0, 1, 0)); sc.add(fl);
-    const t0 = performance.now(); const f = () => { const u = (performance.now() - t0) / 2200; ps.forEach(([s, v]) => { s.position.addScaledVector(v, .016); v.y -= .09; v.multiplyScalar(.985); s.material.opacity = Math.max(0, 1 - u); }); fl.material.opacity = Math.max(0, 1 - u * 3); fl.scale.setScalar(5 + u * 8); if (u < 1) requestAnimationFrame(f); else { ps.forEach(([s]) => sc.remove(s)); sc.remove(fl); } }; f();
-  }
-  /* 映画のような黒帯と字幕 */
-  function cineBars(on, cap) {
-    let el = document.getElementById('wgCine');
-    if (!el) { el = document.createElement('div'); el.id = 'wgCine'; el.innerHTML = '<i style="top:0"></i><i style="bottom:0"></i><b></b><button>スキップ ▶▶</button>'; el.style.cssText = 'position:fixed;inset:0;z-index:9300;pointer-events:none';
-      const st = document.createElement('style'); st.textContent = '#wgCine i{position:absolute;left:0;right:0;height:0;background:#000;transition:height .7s}#wgCine.on i{height:11vh}#wgCine b{position:absolute;left:0;right:0;bottom:3.6vh;text-align:center;color:#f4ecdc;font:600 clamp(14px,2vw,20px) var(--jp-display,serif);letter-spacing:.2em;opacity:0;transition:opacity .6s}#wgCine button{position:absolute;top:2.5vh;right:16px;pointer-events:auto;padding:6px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.4);color:#fff;font-size:13px;cursor:pointer;opacity:0;transition:opacity .4s}#wgCine.on button{opacity:1}'; document.head.appendChild(st); document.body.appendChild(el); }
-    el.classList.toggle('on', !!on); const b = el.querySelector('b'); b.textContent = cap || ''; b.style.opacity = cap ? 1 : 0; return el;
-  }
-  /* 守り神をたおしたあと：火花が祭壇の奥から歩いてきて、主人公の前で止まる */
-  function hana3d(mode) {
-    return new Promise(done => {
-      const run = () => {
-        const wa = $('wgAct'); if (wa) wa.style.visibility = 'hidden'; W.lock = true; try { hide('wgGoal'); } catch (e) {}
-        if (mode === 'out') return hanaOut(done);
-        hanaLoad(h => {
-          if (!h) { W.lock = false; return done(); }
-          SKY.hana = h; const path = [new T.Vector3(-3.6, 0, -65), new T.Vector3(-3.6, 0, -56.5), new T.Vector3(-1.1, 0, -50.4), new T.Vector3(0, 0, -48.3)];
-          const seg = []; let L = 0; for (let i = 1; i < path.length; i++) { const d = path[i].distanceTo(path[i - 1]); seg.push([path[i - 1], path[i], L, d]); L += d; }
-          const at = s => { for (const [a, b, l0, d] of seg) if (s <= l0 + d) return [a.clone().lerp(b, (s - l0) / d), Math.atan2(b.x - a.x, b.z - a.z)]; const q = seg[seg.length - 1]; return [q[1].clone(), Math.atan2(q[1].x - q[0].x, q[1].z - q[0].z)]; };
-          h.position.copy(path[0]); h.scale.setScalar(.001); sc.add(h); hanaPlay(h, 'idle');
-          MUS.play('night'); const bars = cineBars(true, ''); let skip = false; bars.querySelector('button').onclick = () => { skip = true; };
-          const SPD = 1.45, t0 = performance.now(); let s = 0, ry = 0, last = t0, phase = 0, faceRy = 0;
-          const pl = new T.Vector3(P.x, 0, P.z);
-          W.camF = () => {
-            const now = performance.now(), dt = Math.min(.05, (now - last) / 1000), t = (now - t0) / 1000; last = now; h.userData.mix.update(dt);
-            if (skip && phase < 3) { phase = 3; s = L; }
-            if (phase === 0) { /* 登場：紙ふぶきといっしょに */
-              if (t > .6 && !h.userData.pop) { h.userData.pop = 1; cardBurst(path[0].clone().add(new T.Vector3(0, .6, 0)), 70); try { MGA.coin(); MGA.power(); } catch (e) {} }
-              const k = Math.max(0, Math.min(1, (t - .7) / .55)); h.scale.setScalar(Math.max(.001, k * (1 + Math.sin(k * Math.PI) * .12))); h.rotation.y = (1 - k) * Math.PI * 2;
-              cam.position.set(2.6, 3.0, -40.5); cam.lookAt(-2.6, 1.6, -61);
-              if (t > 3.0) { phase = 1; hanaPlay(h, 'walk', SPD / 1.15); bars.querySelector('b').textContent = '——祭壇の奥から、だれかが歩いてくる'; bars.querySelector('b').style.opacity = 1; } }
-            if (phase === 1 || phase === 2) {
-              s = Math.min(L, s + SPD * dt); const [p, a] = at(s); h.position.copy(p); ry += (a - ry) * Math.min(1, dt * 6); h.rotation.y = ry;
-              if (phase === 1) { cam.position.set(p.x + 4.4, 1.7, p.z + 1.2); cam.lookAt(p.x, 1.15, p.z); if (s > 8.5) { phase = 2; bars.querySelector('b').style.opacity = 0; } }
-              else { cam.position.set(p.x + .55, .95, p.z + 3.1); cam.lookAt(p.x, 1.15, p.z); }
-              if (s >= L) { phase = 3; hanaPlay(h, 'idle'); h.userData.t3 = t; }
-            }
-            if (phase === 3) { /* 主人公の前で止まる → 肩ごし → 顔のアップ */
-              const [p] = at(L); h.position.copy(p); faceRy += (Math.atan2(pl.x - p.x, pl.z - p.z) - faceRy) * Math.min(1, dt * 4); h.rotation.y = faceRy; h.scale.setScalar(1);
-              const u = t - (h.userData.t3 || t);
-              if (u < 1.9) { cam.position.set(P.x + .75, 1.78, P.z + 2.1); cam.lookAt(p.x, 1.35, p.z); }
-              else { const k = Math.min(1, (u - 1.9) / 1.4), e = k * k * (3 - 2 * k); cam.position.set(p.x + .5 - e * .38, 1.42 + e * .02, p.z + 2.4 - e * 1.32); cam.lookAt(p.x, 1.38 + e * .02, p.z); }
-              if (u > (skip ? .1 : 4.2) && !h.userData.fin) { h.userData.fin = 1; W.camF = hanaHoldCam(h); bars.classList.remove('on'); setTimeout(() => done(), 200); }
-            }
-          };
-        });
-      };
-      if (W.place !== 'sky' || !alive) { SKY.forceWon = true; SKY.spawn = [0, -45.5, 0]; arrive('sky'); const t0 = performance.now(); const wt = () => { if (W.place === 'sky' && alive && performance.now() - t0 > 2500) run(); else setTimeout(wt, 200); }; setTimeout(wt, 400); }
-      else run();
-    });
-  }
-  /* 会話中：顔のアップのまま、ゆっくり動かす */
-  function hanaHoldCam(h) { let last = performance.now(), t = 0; return () => { const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; t += dt; h.userData.mix.update(dt); const p = h.position; cam.position.set(p.x + .12 + Math.sin(t * .3) * .05, 1.44, p.z + 1.08); cam.lookAt(p.x, 1.4, p.z); }; }
-  /* 去っていく：おじぎのように少し下がって、紙ふぶきとともに消える */
-  function hanaOut(done) {
-    const h = SKY.hana; if (!h) { W.lock = false; return done(); }
-    const bars = cineBars(true, ''); let last = performance.now(); const t0 = last, p0 = h.position.clone();
-    W.camF = () => { const now = performance.now(), dt = Math.min(.05, (now - last) / 1000), t = (now - t0) / 1000; last = now; h.userData.mix.update(dt);
-      cam.position.set(p0.x + 3.2, 2.0, p0.z + 4.6); cam.lookAt(p0.x, 1.2, p0.z);
-      if (t > .9 && !h.userData.out) { h.userData.out = 1; cardBurst(p0.clone().add(new T.Vector3(0, .8, 0)), 90); try { MGA.coin(); } catch (e) {} }
-      if (t > 1.0) { const k = Math.min(1, (t - 1.0) / .45); h.scale.setScalar(Math.max(.001, 1 - k)); h.rotation.y += dt * 14 * k; }
-      if (t > 3.2) { sc.remove(h); SKY.hana = null; W.camF = null; W.lock = false; bars.classList.remove('on'); SKY.forceWon = false; const wa = $('wgAct'); if (wa) wa.style.visibility = ''; W.camF = null; done(); } };
-  }
-  /* クリア後：祭壇のそばに火花が立っていて、話しかけられる */
-  function hanaIdle() {
-    hanaLoad(h => { if (!h || W.place !== 'sky') return; h.position.set(5.5, 0, -66.5); sc.add(h); hanaPlay(h, 'idle'); SKY.hanaIdle = h;
-      anims.push((dt) => { h.userData.mix.update(dt); const a = Math.atan2(P.x - h.position.x, P.z - h.position.z); let d = a - h.rotation.y; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; h.rotation.y += d * Math.min(1, dt * 3); });
-      solid(4.9, -67.1, 6.1, -65.9); });
-    const L = [[['あら、また来たんだ。キミ、この島がよっぽど気に入ったんだねぇ', 'wide', 1], ['玉将の舞台は、いま準備中。……幕が上がったら、いちばんいい席を用意しておくよ♪', 'wide', 1]],
-      [['守り神と、もう一局やってきたら？　あの子、ああ見えて負けず嫌いなんだよねぇ', 'wide', 0], ['……あたし？　あたしは見る専門。今のところは、ね', 'close', 0]],
-      [['盤の上ってさ、どの国でも同じ「舞台」なんだよ。役者がちがうだけ', 'wide', 0], ['次はどんな役者に会えるかな。……楽しみだねぇ、キミ', 'wide', 1]]];
-    let n = 0; acts.push({ x: 4.6, z: -64.6, r: 2.2, t: '🎭 火花', go: async () => { await hanaScene(L[n++ % L.length]); } });
-  }
   /* =====================================================================
      起動
      ===================================================================== */
