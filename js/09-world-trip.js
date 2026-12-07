@@ -9670,13 +9670,14 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
   const SKY_GLB = {
     island: __A[43],
     kami: __A[44],
-    wolf: __A[45],
-    pom: __A[46],
+    pom: __A[45],
   };
   window.SKY_GLB = SKY_GLB;
   /* 主人公：開拓者（男の子・女の子）の VRM。VRoid Hub のモデル */
-  VRMZ.heroM = __A[47];
-  VRMZ.heroF = __A[48];
+  VRMZ.heroM = __A[46];
+  VRMZ.heroF = __A[47];
+  /* 銀狼の VRM（いただいたモデル） */
+  VRMZ.srWolf = __A[48];
   /* =====================================================================
      最終章：天空の盤の島（すべての盤がひとつになる場所）
      島と守り神の3Dモデルは Blender（bpy）で作った GLB（skydata.js の SKY_GLB）
@@ -10332,7 +10333,7 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
     });
   }
   /* 祭壇：物語のチェックポイント／再戦 */
-  window.__WGfin = { sr3d: () => sr3d(), srReady: () => !!(SR.wolf && SR.pom), bossBattle: o => bossBattle(o), openPuzzle: (k, o) => openPuzzle(k, o), SKY, puzzlePractice: k => puzzlePractice(k) };
+  window.__WGfin = { srCam: (x, y, z, tx, ty, tz) => { W.camF = () => { cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); }; }, srTest: (k, x, z, wave) => srLoad(k, r => { r.position.set(x, 0, z); r.rotation.y = 0; r.scale.setScalar(1); r.userData.wave = wave || 0; sc.add(r); anims.push(dt => srPose(r, dt)); }), sr3d: () => sr3d(), srReady: () => !!(SR.wolf && SR.pom), bossBattle: o => bossBattle(o), openPuzzle: (k, o) => openPuzzle(k, o), SKY, puzzlePractice: k => puzzlePractice(k) };
   async function skyAltar() {
     if (W.goal === 'kami' && walkDone) return walkDone();
     if (!(G.ep.f2 && G.ep.f2.done)) { await say('あかね', _img('sora'), '大きな気配……。祭壇の守り神は、まだ眠っています。物語を進めると、目をさましますよ'); return; }
@@ -10351,7 +10352,7 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
       const extra = Object.keys(CH).filter(k => G.met && G.met[k] && ids.indexOf(k) < 0 && k !== 'sojiro' && k !== 'hanabi');
       const rows = ids.slice(0, -2).concat(extra).concat(['kami', 'sojiroF']).map(k => '<div class="cr"><img src="' + _img(CH[k].img) + '" alt=""><div><b>' + CH[k].n + '</b><small>' + (CH[k].age || '') + '</small></div></div>').join('');
       const st = document.createElement('style'); st.textContent = '#wgCr{position:fixed;inset:0;z-index:9800;background:radial-gradient(ellipse at 50% 30%,#2a2a6a,#05061a);color:#fff;overflow:hidden;font-family:var(--jp-ui,sans-serif)}#wgCr .roll{position:absolute;left:50%;transform:translateX(-50%);width:min(520px,90vw);text-align:center;animation:crUp 46s linear forwards}#wgCr h1{font:700 34px var(--jp-display,serif);color:#ffd98a;letter-spacing:.2em}#wgCr h2{font:600 18px var(--jp-display,serif);color:#ffd98a;margin:46px 0 14px;letter-spacing:.3em}#wgCr .cr{display:flex;align-items:center;gap:14px;text-align:left;margin:10px auto;width:min(380px,84vw)}#wgCr .cr img{width:58px;height:72px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid rgba(255,217,138,.6);background:#223}#wgCr .cr small{display:block;color:#aab3d0;font-size:12px}#wgCr p{color:#d8e0ff;line-height:2}#wgCr .sk{position:absolute;right:14px;bottom:14px;font:600 13px sans-serif;padding:8px 14px;border-radius:10px;border:1px solid #6a7ad8;background:#1c2246;color:#fff;z-index:2}@keyframes crUp{from{top:100%}to{top:-260%}}';
-      const el = document.createElement('div'); el.id = 'wgCr'; el.innerHTML = '<div class="roll"><h1>ボードゲーム世界旅行</h1><p>THE BOARD GAME WORLD TRIP</p><h2>旅で出会った人たち</h2>' + rows + '<h2>旅した場所</h2><p>浅草・秋葉原（日本）<br>パリ（フランス）<br>北京（中国）<br>ニューヨーク（アメリカ）<br>デリー（インド）<br>天空の盤の島</p><h2>遊んだゲーム</h2><p>将棋・五目並べ・チェス・シャンチー<br>パズル・シューティング・リズム<br>ボウリング・ダーツ・ビリヤード<br>オワレ・チャトランガ・詰将棋</p><h2>3Dモデル</h2><p>開拓者（主人公）：VRoid Hub のモデル<br>天空の盤の島・盤の守り神：Blender で制作<br>「Star Rail - Silver Wolf」「Star Rail - Pom Pom」<br>by X9_YT（Sketchfab）／CC BY 4.0</p><h2>そして</h2><p>遊んでくれた、あなたへ。<br>盤をはさめば、どこの国の人とも友だちになれる。<br>また、どこかの盤の前で会いましょう。</p><h1 style="margin-top:80px">おしまい</h1><p style="margin-bottom:40vh">Thank you for playing!</p></div><button class="sk">とじる ▶</button>';
+      const el = document.createElement('div'); el.id = 'wgCr'; el.innerHTML = '<div class="roll"><h1>ボードゲーム世界旅行</h1><p>THE BOARD GAME WORLD TRIP</p><h2>旅で出会った人たち</h2>' + rows + '<h2>旅した場所</h2><p>浅草・秋葉原（日本）<br>パリ（フランス）<br>北京（中国）<br>ニューヨーク（アメリカ）<br>デリー（インド）<br>天空の盤の島</p><h2>遊んだゲーム</h2><p>将棋・五目並べ・チェス・シャンチー<br>パズル・シューティング・リズム<br>ボウリング・ダーツ・ビリヤード<br>オワレ・チャトランガ・詰将棋</p><h2>3Dモデル</h2><p>開拓者（主人公）：VRoid Hub のモデル<br>天空の盤の島・盤の守り神：Blender で制作<br>銀狼：VRoid Hub のモデル<br>「Star Rail - Pom Pom」 by X9_YT（Sketchfab）／CC BY 4.0</p><h2>そして</h2><p>遊んでくれた、あなたへ。<br>盤をはさめば、どこの国の人とも友だちになれる。<br>また、どこかの盤の前で会いましょう。</p><h1 style="margin-top:80px">おしまい</h1><p style="margin-bottom:40vh">Thank you for playing!</p></div><button class="sk">とじる ▶</button>';
       document.head.appendChild(st); document.body.appendChild(el); MUS.play('fin_end');
       const end = () => { if (!el.isConnected) return; el.remove(); st.remove(); res(); };
       el.querySelector('.sk').onclick = end; el.querySelector('.roll').addEventListener('animationend', () => setTimeout(end, 1500));
@@ -10424,6 +10425,15 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
   IMG.wolfP = IMG.wolfP || PX1; IMG.pomP = IMG.pomP || PX1;
   function srLoad(k, cb) {
     if (SR[k]) return cb(SR[k]);
+    if (k === 'wolf' && VRMZ.srWolf && window.load3D && window.DecompressionStream) return window.load3D(() => { if (!T) T = THREE; vrmLib(ok => { if (!ok) return cb(null);
+      vrmBuf('srWolf').then(buf => vrmParse(buf.slice(0), '', gltf => vrmFrom(gltf).then(vrm => {
+        const root = new T.Group(); vrm.scene.rotation.y = vrmFace(n => vrm.humanoid.getBoneNode(n), vrm.scene); root.add(vrm.scene); vrm.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+        const H = vrm.humanoid, bn = n => { try { return H.getBoneNode(n); } catch (e) { return null; } }, B = {}; ['hips', 'spine', 'chest', 'neck', 'head', 'leftUpperArm', 'rightUpperArm', 'leftLowerArm', 'rightLowerArm', 'leftUpperLeg', 'rightUpperLeg', 'leftLowerLeg', 'rightLowerLeg'].forEach(n => B[n] = bn(n));
+        vrm.scene.updateMatrixWorld(true);
+        const side = n => { const a2 = B[n], c = a2 && a2.children[0]; if (!a2 || !c) return n[0] === 'l' ? 1 : -1; const p1 = new T.Vector3(), p2 = new T.Vector3(); a2.getWorldPosition(p1); c.getWorldPosition(p2); vrm.scene.worldToLocal(p1); vrm.scene.worldToLocal(p2); return Math.sign(p2.x - p1.x) || 1; };
+        const A = { g: root, vrm, B, sL: side('leftUpperArm'), sR: side('rightUpperArm'), hipY: B.hips ? B.hips.position.y : 0, ph: 0, blinkT: 2, blink: 0 };
+        root.userData = { A, k, walk: 0, wave: 0, t: 0 }; SR[k] = root; cb(root);
+      }).catch(e => { console.warn('srW', e); cb(null); }), e => { console.warn('srW', e); cb(null); })).catch(() => cb(null)); }); });
     if (!window.THREE || !THREE.GLTFLoader || !SKY_GLB[k]) return cb(null);
     try { new THREE.GLTFLoader().parse(skyBuf(k).slice(0), '', g => {
       const root = new T.Group(), m = g.scene; root.add(m); const B = {};
@@ -10437,13 +10447,17 @@ body.wg-play #bFlip,body.wg-play #bSound,body.wg-play #bCopy,body.wg-play #bPaus
   function rotAdd(b, axis, a) { if (!b) return; if (!_pq) { _pq = new T.Quaternion(); _qa = new T.Quaternion(); } b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(_pq); _qa.setFromAxisAngle(axis, a); const wq = _pq.clone().multiply(b.quaternion); b.quaternion.copy(_pq.clone().invert().multiply(_qa).multiply(wq)); }
   /* 毎フレームのポーズ：歩く（w=0〜1）・手をふる・息づかい */
   function srPose(r, dt) {
+    if (r.userData.A) { const u = r.userData, A = u.A; u.t += dt; vrmPose(A, u.walk ? .9 : 0, 0, u.t);
+      if (u.look && A.B.head) A.B.head.rotation.y += u.look;
+      if (u.wave && A.B.rightUpperArm) { A.B.rightUpperArm.rotation.z = -A.sR * (-1.25) * u.wave + -A.sR * 1.3 * (1 - u.wave); A.B.rightUpperArm.rotation.x = 0; if (A.B.rightLowerArm) A.B.rightLowerArm.rotation.y = A.sR * (.6 + Math.sin(u.t * 9) * .35); }
+      A.vrm.update(dt); return; }
     const u = r.userData, B = u.B, pom = u.k === 'pom'; u.t += dt * (u.walk ? (pom ? 2.6 : 1.9) * u.walk : 1);
     Object.values(B).forEach(b => b.quaternion.copy(b.userData.q0)); r.updateMatrixWorld(true);
     const q = r.getWorldQuaternion(new T.Quaternion()), X = new T.Vector3(1, 0, 0).applyQuaternion(q), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1).applyQuaternion(q);
     const ph = u.t * Math.PI * 2 * .9, w = u.walk || 0, s = Math.sin(ph);
     /* 腕：Tポーズから下ろす */
     const down = pom ? .25 : 1.2;
-    rotW(B.Left_arm, Z, -down + (w ? -.12 * s : 0) * 0); rotW(B.Right_arm, Z, down);
+    rotW(B.Left_arm, Z, -down); rotW(B.Right_arm, Z, down);
     if (w) { rotAdd(B.Left_arm, X, .35 * s * w); rotAdd(B.Right_arm, X, -.35 * s * w); }
     else { const br = Math.sin(u.t * 1.6) * .03; rotAdd(B.Left_arm, Z, br); rotAdd(B.Right_arm, Z, -br); }
     rotW(B.Left_elbow, X, pom ? 0 : -.18); rotW(B.Right_elbow, X, pom ? 0 : -.18);
